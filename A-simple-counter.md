@@ -86,11 +86,59 @@ Dom::new(NodeType::Div)
 Label::new("Hello").dom()
 ```
 
-... which is shorter and more descriptive. Through this
-mechanism you can build your UI by composition instead
-of inheritance, composing larger and more complex
-components together, for example a component `ChatMessage`.
+... which is shorter and more descriptive. Through this mechanism you 
+can build your UI by composition instead of inheritance, composing widgets
+into your own widget types, so that you can build really high-level abstractions
+and let the rest get handled by the widget itself.
 
+This also allows you to dynamically show / hide widgets, based on the current
+application state:
+
+```rust
+if self.should_show_component {
+     Label::new("Component is shown!").dom()
+} else {
+     Label::new("Component is hidden!").dom()
+}
+```
+
+Azul automatically hashes and diffs the `Dom` - while there is
+a small performance hit for re-creating the `Dom` every frame, Rust is
+fast enough that you'll likely never notice it.
+
+Composing these widgets into a `Dom` can be done in several ways:
+
+- `add_child(child_dom)` - appends the new DOM as a child to the current DOM
+- `add_sibling(sibling_dom)` - appends the new DOM as a sibling 
+- `x_list.iter().map(|x| Dom).collect()` - very good for lists / maps, appending each DOM node as a sibling to the previous one
+
+Noticably the iterative approach has better performance than just doing 
+an `.add_sibling()` for each element in the list, so if you have a 
+list (e.g. let's say a news feed with a list of items), try using that.
+
+For example:
+
+```rust
+(0..5).map(|number| Label::new(format!("{}", number + 1)).dom()).collect()
+```
+... will build a list with the numbers `1, 2, 3, 4, 5` in seperate labels.
+Later on you can then layout this list horizontally or vertically or
+however you like in CSS. Or you could do:
+
+```rust
+(0..5).map(|number| Dom {  
+    class: if number % 2 == 0 { format!("even") } else { format!("odd") }
+    node_type: NodeType::Div
+    ... Default::default() 
+}).collect()
+```
+
+... this would allow you to style the component from CSS based on even / 
+odd-ness, for example to get alternating colors.
+
+This should be enough information about the DOM, later on we'll get into
+performance optimization, things to consider and best practices when working
+with the `Dom`. For now, let's see how we can make our UI actually do something.
 
 ## Handling callbacks
 
