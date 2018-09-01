@@ -1,4 +1,4 @@
-## The DOM approach
+## The Document Object Model (DOM)
 
 Azul does not work like many other GUI frameworks, which can confuse newcomers. 
 Other GUI frameworks allow you to create "objects", like a "Button", then 
