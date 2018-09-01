@@ -19,11 +19,61 @@ Additionally, daemons have a `DaemonId`, which can be used to identify instances
 of a daemon running, check if a daemon is currently running or terminate a daemon 
 from the outside of the callback.
 
+The following example shows a daemon that updates the `state.stopwatch_time` field
+based on the `state.stopwatch_start`:
+
+```rust
+fn timer_daemon(state: &mut MyDataModel) -> (UpdateScreen, TerminateDaemon) {
+    state.stopwatch_time = Instant::now() - state.stopwatch_start;
+    (UpdateScreen::Redraw, TerminateDaemon::Continue)
+}
+```
+
+This timer, by itself, will count up towards infinity, but we can limit the timer to 
+terminate itself after 5 seconds:
+
+```rust
+fn on_start_timer_btn_clicked(app_state: &mut AppState<MyDataModel>, _: WindowEvent) 
+-> UpdateScreen 
+{
+    app_state.modify(|state| state.stopwatch_start = Instant::now());
+    let daemon = Daemon::unique(DaemonCallback(timer_daemon))
+                     .with_timeout(Duration::from_secs(5));
+    app_state.add_daemon(daemon);
+    UpdateScreen::Redraw
+}
+```
+
+Now, in the `layout()` function, we can format our timer nicely:
+
+```rust
+impl Layout for TimerApplication {
+    fn layout(&self, _: WindowInfo) -> Dom<Self> {
+
+        let sec_total = self.stopwatch_time.as_secs();
+        let min = sec_total / 60;
+        let secs = sec_total % 60;
+        let ms = self.stopwatch_time.subsec_millis();
+
+        let current_time = Label::new(format!("{:02}:{:02}:{:02}", min, sec, ms)).dom();
+        let start_button = Button::with_label("Start timer").dom()
+                               .with_callback(On::Click, Callback(on_start_timer_btn_clicked));
+        
+        Dom::new(NodeType::Div)
+            .with_child(current_time)
+            .with_child(start_button)
+    }
+}
+```
+
+Here we have a fully featured stopwatch application - it's that easy. If the button is
+clicked, a daemon will start that will automatically terminate itself after 5 seconds.
+It will update the screen at the fastest possible framerate (since we haven't limited 
+the interval of the daemon yet), so that might something to improve.
+
 Daemons are always run on the main thread, before the callbacks are run - they 
 shouldn't be used for IO or heavy calculation, rather they should be used as timers
 or as things that should check / poll for something every X seconds.
-
-## 
 
 ## Tasks
 
