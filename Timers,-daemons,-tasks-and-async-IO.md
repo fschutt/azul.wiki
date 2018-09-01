@@ -69,7 +69,7 @@ impl Layout for TimerApplication {
 Here we have a fully featured stopwatch application - it's that easy. If the button is
 clicked, a daemon will start that will automatically terminate itself after 5 seconds.
 It will update the screen at the fastest possible framerate (since we haven't limited 
-the interval of the daemon yet), so that might something to improve.
+the interval of the daemon yet), so that might be something to improve.
 
 Daemons are always run on the main thread, before the callbacks are run - they 
 shouldn't be used for IO or heavy calculation, rather they should be used as timers
@@ -77,7 +77,13 @@ or as things that should check / poll for something every X seconds.
 
 ## Tasks
 
-Tasks are self-terminating threads. When you start a `std::thread` in Rust, it doesn't
-automatically join or free the thread when the `JoinHandle` goes out of scope.
+Tasks are a slight abstraction over self-terminating threads. When you start a 
+`std::thread` in Rust, it doesn't automatically join or free the thread when the 
+`JoinHandle` goes out of scope. Secondly, in a desktop application you don't really 
+have the [C10k problem](https://en.wikipedia.org/wiki/C10k_problem) like you do with
+web servers. For this reason, things like futures or tokio aren't entirely appropriate
+for desktop applications - aside from the async ecosystem not being very stable 
+(at the time of writing this) and difficult to learn.
 
-
+The most likely reason you want to use a different thread is waiting for the disk or
+database or network request to load a file, while still keeping your UI responsive.
