@@ -136,6 +136,11 @@ however you like in CSS. Or you could do:
 ... this would allow you to style the component from CSS based on even / 
 odd-ness, for example to get alternating colors.
 
+A thing to note is that the UI is thread-safe. While the `layout()`
+function is active, no other thread has access to the data model. It is good 
+practice to **not** cheat the borrow checker by using `Rc` or `RefCell` to update
+your data model inside the `.layout()` function.
+
 This should be enough information about the DOM, later on we'll get into
 performance optimization, things to consider and best practices when working
 with the `Dom`. For now, let's see how we can make our UI actually do something.
@@ -185,7 +190,94 @@ def print_hello():
     print("Hello World")
 ```
 
-... while this makes for very
+... while this makes for very short Hello-World examples this model
+has one big problem: Where is the application data being stored? 
+How can the callback change the data of other widgets or communicate
+between widgets (i.e. a text input updating a text label)? Many frameworks
+leave this up as an "excercise to the reader", which leads to very crude
+solutions involving static mutable data, global variables and 
+complex inheritance hierarchies or meta-compilers that modify your source
+code to make passing messages between widgets somewhat bearable.
+
+Azul does a very simple thing: Since it already owns the entire data model,
+it simply passes a mutable reference to the data model to any callback.
+This means that any callback can change any component in the app model.
+While this may sound scary and unmaintainable at first, in practice it works
+very well due to Rusts mutability guarantees. Communication between widgets
+works based on the shared memory of the data model, for example:
+
+If we have a visual widget `TextInput` and a widget `Label`, they don't know
+about each other. The `TextInput` only knows that it should update a `String`
+in the data model, and the `Label` only knows that it shoul re-render a certain 
+`String`. But there is no `label.set_text(text_input->get_current_text())`, 
+because that would require the label to know about the text input field, 
+thereby coupling them together.
+
+A callback function has to have a certain signature (the arguments it takes):
+It takes a mutable reference to the `AppState<T>` and a `WindowEvent` (which 
+is not a traditional event like `MouseOver` or something like that, more on
+that design choice later).
+
+```rust
+fn my_callback(state: &mut AppState<CounterApplication>, event: WindowEvent) -> UpdateScreen { /**/ }
+```
+
+The first thing you've probably noticed is that we don't have a `&mut CounterApplication`,
+but rather a `&mut AppState<CounterApplication>`. Why is that? Early versions of azul had
+exactly that, however, the problem with this came with drawing custom shapes and text. 
+For that to work, you usually need access to resources that aren't part of your data model,
+such as fonts or images. The `AppState` stores these resources and the `&mut` allows you
+to dynamically load / unload fonts and images. 
+
+Another reason is multithreading - earlier I mentioned that the data model is thread-safe.
+The `AppState` stores an `Arc<Mutex<CounterApplication>>` - callbacks can start threads and
+hand out a clone of that `Arc` to a different thread, meaning while a callback is running
+and the data model isn't locked, it is possible that a different thread is currently modifying
+the data model - but more on threads later. Some resources can be shared across threads
+while others can't (specifically OpenGL drawing is not thread-safe). There are some things 
+that you can only do on the main thread, and other things that you can offload to other threads.
+This distinction led to the current design of handing an `&mut AppState<T>` to the callbacks,
+not only a `&mut T`.
+
+The callback returns an `UpdateScreen` enum. This serves as a performance optimization - 
+if the returned value of all callbacks is set to `UpdateScreen::DontRedraw`, then azul
+doesn't need to redraw the screen. Azul will automatically redraw the entire screen on
+events such as window resizing. Redrawing the screen involves calling the `.layout()`
+function again, so a general rule is that if your callback changes the visual contents
+of the screen, it should return `UpdateScreen::Redraw`. Azul doesn't redraw the screen
+more than necessary, so you shouldn't need to worry about potential performance concerns
+- redrawing the screen often takes only 1 - 4 ms.
+
+Right now, a callback needs to be wrapped in a `Callback` tuple-struct, because Rust 
+has a few problems with copying and cloning generic function pointers. Additionally,
+it enhances readability of the code, so it's likely to be kept in the framework anyways.
+
+But let's look at our callback for the counter application:
+
+```rust
+fn update_counter(app_state: &mut AppState<MyDataModel>, _event: WindowEvent) -> UpdateScreen {
+    app_state.data.modify(|state| state.counter += 1);
+    UpdateScreen::Redraw
+}
+```
+
+The main weirdness about this is the `.modify` function, which takes in a closure.
+This is nothing but a syntax sugar for:
+
+```rust
+let lock = app_state.data.lock().unwrap();
+lock.counter += 1;
+// note: The lock (MutexGuard) is still in scope so the app data would still be locked here
+```
+
+Because I said earlier that the app data model is thread-safe and wrapped in an 
+`Arc<Mutex<>>` - as long as you don't modify the data model, you shouldn't lock 
+it, so that other threads can run. A good practice is to only lock the data model 
+for the shortest amount of time possible. The `.modify()` function makes this easy 
+because it unlocks the data model as soon as the callback is run. Another benefit
+is that this makes your codebase easy to grep for points where the data model is
+actually modified. However, you shouldn't use `.modify()` too often, since that
+can degrade performance by having too many `.lock()` and `.unlock()` cycles.
 
 ## Unit testing our app
 
