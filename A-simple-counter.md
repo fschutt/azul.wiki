@@ -7,6 +7,9 @@ As in the previous tutorial, we're going to start designing what the data model
 should look like. In our case it's going to be really simple:
 
 ```rust
+use azul::prelude::*;
+use azul::widgets::*;
+
 struct CounterApplication {
     counter: usize,
 }
@@ -18,8 +21,75 @@ is open and so on.
 
 ## Layout
 
-The layout part is split in two parts: The CSS and the DOM tree. Now
+The layout part is split in two parts: The CSS and the DOM tree. For rapid
+development, azul has a XML-based mode which lets you iterate quickly on the
+UI layout of new features and compile XML to Rust, so you don't have to suffer
+the problem of long compile times which can hinder rapid UI development.
+However, right now we will focus on doing it in pure Rust instead of mixed
+Rust / XML. 
 
+```rust
+impl Layout for CounterApplication {
+    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+        let label = Label::new(format!("{}", self.counter)).dom();
+        let button = Button::with_label("Update counter").dom()
+            .with_callback(On::MouseUp, Callback(update_counter));
+
+        Dom::new(NodeType::Div)
+            .with_child(label)
+            .with_child(button)
+    }
+}
+```
+
+Notice the `.dom()` function on the `Button` and the `Label`. This 
+function name is just a convention - most standard widgets have a 
+`.dom()` function, which converts the `Button` into a `Dom`. There
+is no special trait for this because some functions need to take
+additional parameters into account, for example the `Svg` widget
+needs access to an `SvgCache` and access to the current window, since
+it needs to manage and draw OpenGL and cache SVG polygon shapes.
+However, not every widget needs the same type of parameters, so the 
+`.dom()` function is simply a conventionally named function that
+transforms the given widget into a DOM.
+
+At its core, each `Dom` node holds a certain `NodeType`. There are
+relatively few core node types:
+
+- `Div` - a simple rectangle
+- `Label` - holds a small string (not suited for large texts)
+- `Text` - holds a `TextId` for caching larger amounts of text
+- `GlTexture` - holds a callback to a rendering function that 
+   yields an OpenGL texture
+- `Image` - holds and image ID, kind of like `<img src="..." />` in HTML
+- `Dom` - holds a sub-DOM (which is not the same as a child 
+   DOM, we'll get into the difference later)
+
+Any DOM node can be styled via CSS and the standard widgets simply
+have special CSS class names attached to them - if you wanted to,
+you could overwrite the layout of standard widgets, but for now,
+we are going to leave everything at the default.
+
+The goal here is to compose widgets / layouts by appending DOM
+objects to each other. Abstractions such as the `Button` and 
+`Label` can then be built on top of that, so instead of writing:
+
+```rust
+Dom::new(NodeType::Div)
+.with_class("__azul-native-label")
+.with_child(Dom::new(NodeType::Label("Hello".into())))
+```
+
+... we can write:
+
+```rust
+Label::new("Hello").dom()
+```
+
+... which is shorter and more descriptive. Through this
+mechanism you can build your UI by composition instead
+of inheritance, composing larger and more complex
+components together, for example a component `ChatMessage`.
 
 
 ## Handling callbacks
