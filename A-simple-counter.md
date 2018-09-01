@@ -279,6 +279,43 @@ is that this makes your codebase easy to grep for points where the data model is
 actually modified. However, you shouldn't use `.modify()` too often, since that
 can degrade performance by having too many `.lock()` and `.unlock()` cycles.
 
+A last thing to note is that we seemingly don't make use of the `WindowEvent` - so
+how can we know that the function is only called on a `.click()` event? We can't.
+The callback itself has no knowledge about what event called it, it just knows that
+it was called. This is a deliberate design choice - you should not design your
+callbacks to react only to certain events. This means that you can swap out the 
+`On::Click` for an `On::Hover` in the layout function to make your counter go up when
+you move the mouse over it for example.
+
+Before azul invokes any callbacks, it updates the current window state, such as 
+what keys are currently pressed (in this frame), where the mouse is, how large 
+the window is, etc. When working on earlier versions of azul, I noticed that what 
+a lot of people need to do is to track the current state of the window and / or 
+compare it with the previous frame. Doing anything else resulted in the apps data 
+model get polluted with unnecessary `current_mouse_position` or similar information - 
+things that weren't necessary for the application data, but that I needed to have 
+access to in the callbacks. So I moved in into the framework, so that azul
+tracks these things for you.
+
+Callbacks are currently not sorted in any particular order. There is also no 
+`event.preventDefault()` to solve the problem of inner-to-outer or outer-to-inner 
+callbacks - the reason for this is that this problem doesn't exist because azul passes
+the entire application state to your callback. If you want to stop certain events
+(which is a rare ocurrence usually), simply store a flag (or enum) in your application 
+data model. Since every callback shares that model, you can run functions only if 
+the application is currently in a certain state.
+
+The rest of the application should be pretty self-explanatory: We intialize the counter to 0,
+open a window and start the application:
+
+```rust
+fn main() {
+    let mut app = App::new(MyDataModel { counter: 0 }, AppConfig::default());
+    app.create_window(WindowCreateOptions::default(), Css::native()).unwrap();
+    app.run().unwrap();
+}
+```
+
 ## Unit testing our app
 
 This is one of the places that azul shines at - because the callback is a simple
@@ -287,33 +324,36 @@ partly solves the problem of scalability: How do you, in a large application ver
 what callbacks work correctly in any order? How do you know what data they modify,
 what state they touch?
 
-Azul allows (by default) that any callback modifies the whole application state.
-This has the advantage that if one component has to talk to another component,
-it doesn't need to know about the other component - both share the same data model.
+Azul allows any callback to modify the entire application state. So how is this maintainable?
+In azul, maintainability is not achieved by reducing the scope of access, 
+but by using lots of small tests. Each unit test should test that a certain callback 
+only changes a certain field and doesn't have access to other fields:
 
 ```rust
 #[test]
 fn test_it_should_increment_the_button() {
     let mut app_state = AppState::new(CounterApplication { counter: 0 });
     my_button_click_handler(&mut app_state, WindowEvent::default());
-    assert_eq!(app_state.data.lock().unwrap().counter, 1);
+    let expected_model = CounterApplication { counter: 1 };
+    assert_eq!(app_state.data.lock().unwrap(), expected_model);
 }
 ```
 
-It is highly, **highly** recommended that you implement the `Default` trait on your
-data model, because it makes the testing functions and initializing the data model
-a lot easier:
+Note that we are not only testing the counter in isolation, but we are also testing
+that nothing else in the data model changed. If you'd introduce a new field in the
+`CounterApplication` struct, you'd have to adjust your test or otherwise it wouldn't
+compile. Because of this, it is **highly** recommended that you implement the `Default` 
+trait on your data model, because then creating a new field won't break your tests.
+Plus, you need to initialize the data model anyways in the `main()` function.
 
 ```rust
-let mut app_state = AppState::default();
-my_button_click_handler(&mut app_state, WindowEvent::default());
-assert_eq!(app_state.data.lock().unwrap().counter, 1);
+let mut initial_state = AppState::new(CounterApplication { counter: 0, .. Default::default() });
+let expected_state = CounterApplication { counter: 1, .. Default::default() };
+my_button_click_handler(&mut initial_state, WindowEvent::default());
+assert_eq!(app_state.data.lock().unwrap(), expected_state);
 ```
 
-and:
+## Summary
 
-```rust
-let mut app = App::new(AppState::default());
-app.create_window(WindowCreateOptions::default(), Css::native());
-app.run().unwrap();
-```
+This chapter should have introduced you to the DOM, composing widgets via chaining functions,
+callbacks and the event model and testing and maintainability of your app.
