@@ -87,3 +87,74 @@ for desktop applications - aside from the async ecosystem not being very stable
 
 The most likely reason you want to use a different thread is waiting for the disk or
 database or network request to load a file, while still keeping your UI responsive.
+A task callback takes two arguments: an `Arc<Mutex<T>>` and an extra `Arc<()>` - the latter
+is necessary so that azul can determine if the thread has finished executing (when the
+`Arc` is dropped, the thread is finished and azul can clean up by joining the thread). Please
+simply ignore this argument and don't use it.
+
+```rust
+fn do_something_async(app_data: Arc<Mutex<DataModel>>, _: Arc<()>) {
+    thread::sleep(Duration::from_secs(10));
+    app_data.modify(|state| state.is_thread_finished = true);
+}
+
+fn start_thread_on_btn_click(app_state: &mut AppState<MyDataModel>, _: WindowEvent) -> UpdateScreen {
+     app_state.add_task(connect_to_db_async, &[]);
+     UpdateScreen::Redraw
+}
+```
+
+A note: If you'd put the `thread::sleep` inside of the `.modify` closure, you'd block the main
+thread from redrawing the UI. So please only use `modify` and lock the data when absolutely
+necessary, i.e. when reading or writing data from / into the application data model. Also, after a
+task is finished, the UI will always redraw itself, this should be configurable in the future
+and is a work in progress.
+
+Another weirdness to note are the `&[]` parameters in the `add_task()` call. These define daemons
+(see above) that run (in order) immediately after the thread is finished. This is because when
+working with multi-threaded data, there are often tasks that need to be done on the main thread
+after the task has finished, like for example copying the newly received image data into a buffer
+or something like that.
+
+## Send or not Send?
+
+It can happen that a data model can't be shared across threads. The easiest way to demonstrate this
+is to use the `SvgCache` - since this cache stores OpenGL vertex buffers and OpenGL context aren't
+thread-safe, the cache can't be shared across threads, even when it is wrapped inside of an `Arc<Mutex<>>`.
+For this purpose, the `AppState` has a second function called `add_task_custom()`, that accepts 
+thread-safe parts of your application, so you don't have to hand out references the **entire** data model, 
+only the thread-safe subpart:
+
+```rust
+struct NotThreadSafeDataModel {
+    unsafe_cache: SvgCache<NotThreadSafeDataModel>,
+    safe_subpart: Arc<Mutex<ImageDataCache>>,
+}
+```
+
+Here, `SvgCache` isn't thread-safe, but `Arc<Mutex<ImageDataCache>>` is. This means we can clone the `Arc`
+to the `ImageDataCache` and hand it to the task:
+
+```rust
+fn load_images_async(image_cache: Arc<Mutex<ImageDataCache>>, _: Arc<()>) {
+    thread::sleep(Duration::from_secs(10)); // load images from network
+    image_cache.modify(|cache| cache.images_have_loaded = true);
+}
+
+fn start_thread_on_btn_click(app_state: &mut AppState<NotThreadSafeDataModel>, _: WindowEvent) -> UpdateScreen {
+     app_state.add_task_custom(load_images_async, &[]);
+     UpdateScreen::DontRedraw
+}
+```
+
+As future work, it isn't acknowledged that it isn't very ergonomic to manage data models in this way, since
+there is a high chance that your data model ends up being `!Send`. However, right now this is the only way
+to satisfy the thread safety guarantees.
+
+Note that you can use `.modify` on any `Arc<Mutex<T>>`, which we make use of in the above call 
+to `image_cache.modify()`.
+
+## Summary
+
+In this chapter you've learned how to use timers, async IO and handle thread-safe and non-thread safe data
+within your data model.
