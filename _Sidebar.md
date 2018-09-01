@@ -6,7 +6,7 @@
 - Styling your app with CSS
 - Querying DOM information in callbacks
 - [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
-- OpenGL drawing
+- [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
 
 Misc
 - How do I do X? - Code snippets
