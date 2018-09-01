@@ -142,7 +142,50 @@ with the `Dom`. For now, let's see how we can make our UI actually do something.
 
 ## Handling callbacks
 
+To recap, here's what our app looks like right now:
 
+```rust
+use azul::prelude::*;
+use azul::widgets::*;
+
+struct CounterApplication {
+    counter: usize,
+}
+
+impl Layout for CounterApplication {
+    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+        let label = Label::new(format!("{}", self.counter)).dom();
+        let button = Button::with_label("Update counter").dom()
+            .with_callback(On::MouseUp, Callback(update_counter));
+
+        Dom::new(NodeType::Div)
+            .with_child(label)
+            .with_child(button)
+    }
+}
+```
+
+You might have already noticed the `.with_callback()` method with the mysterious 
+`update_counter` argument. `update_counter` is the name of a function that we 
+haven't written yet. Callbacks are internally function pointers, but they are not
+the same as callbacks in other languages or frameworks, which is a defining difference
+of azul. 
+
+In many other frameworks, you do something like this (pseudocode):
+
+```python
+def main():
+    my_gui = Gui()
+    button = Button()
+    button.set_onclick(print_hello)
+    my_gui.add_button(button)
+    my_gui.run()
+
+def print_hello():
+    print("Hello World")
+```
+
+... while this makes for very
 
 ## Unit testing our app
 
