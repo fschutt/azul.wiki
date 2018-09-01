@@ -129,7 +129,7 @@ however you like in CSS. Or you could do:
 (0..5).map(|number| Dom {  
     class: if number % 2 == 0 { format!("even") } else { format!("odd") }
     node_type: NodeType::Div
-    ... Default::default() 
+    .. Default::default() 
 }).collect()
 ```
 
@@ -245,8 +245,8 @@ doesn't need to redraw the screen. Azul will automatically redraw the entire scr
 events such as window resizing. Redrawing the screen involves calling the `.layout()`
 function again, so a general rule is that if your callback changes the visual contents
 of the screen, it should return `UpdateScreen::Redraw`. Azul doesn't redraw the screen
-more than necessary, so you shouldn't need to worry about potential performance concerns
-- redrawing the screen often takes only 1 - 4 ms.
+more than necessary, so you shouldn't need to worry about potential performance concerns - 
+redrawing the screen only takes only 1 - 4 ms.
 
 Right now, a callback needs to be wrapped in a `Callback` tuple-struct, because Rust 
 has a few problems with copying and cloning generic function pointers. Additionally,
