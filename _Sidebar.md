@@ -2,7 +2,7 @@
 - [Installation](https://github.com/maps4print/azul/wiki/Installation)
 - [Getting Started](https://github.com/maps4print/azul/wiki/Getting-Started)
 - [A simple counter](https://github.com/maps4print/azul/wiki/A-simple-counter)
-- [Deaemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Deaemons,-tasks-and-async-IO)
+- [Timers, daemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Timers,-daemons,-tasks-and-async-IO)
 - Styling your app with CSS
 - Querying DOM information in callbacks
 - [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
