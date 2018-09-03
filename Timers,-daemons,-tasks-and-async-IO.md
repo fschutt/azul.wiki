@@ -23,7 +23,7 @@ The following example shows a daemon that updates the `state.stopwatch_time` fie
 based on the `state.stopwatch_start`:
 
 ```rust
-fn timer_daemon(state: &mut MyDataModel) -> (UpdateScreen, TerminateDaemon) {
+fn timer_daemon(state: &mut MyDataModel, _app_resources: &mut AppResources) -> (UpdateScreen, TerminateDaemon) {
     state.stopwatch_time = Instant::now() - state.stopwatch_start;
     (UpdateScreen::Redraw, TerminateDaemon::Continue)
 }
