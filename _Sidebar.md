@@ -7,6 +7,7 @@
 - Querying DOM information in callbacks
 - [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
 - [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
+- Two-way data binding
 
 Misc
 - How do I do X? - Code snippets
