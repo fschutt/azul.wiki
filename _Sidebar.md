@@ -5,7 +5,7 @@
 - [Timers, daemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Timers,-daemons,-tasks-and-async-IO)
 - Styling your app with CSS
 - Querying DOM information in callbacks
-- [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
+- SVG drawing
 - [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
 - Two-way data binding
 
