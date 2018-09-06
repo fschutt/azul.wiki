@@ -30,6 +30,23 @@ rustup-init -yv --default-toolchain stable --default-host x86_64-pc-windows-msvc
 curl https://sh.rustup.rs -sSf | sh
 ```
 
+## Installing system dependencies (Linux only)
+
+You currently need to install [cmake](https://cmake.org/download/) before you can use azul.
+CMake is used during the build process to compile servo-freetype and
+harfbuzz-sys.
+
+For interfacing with the system clipboard, you also need `libxcb-xkb-dev`.
+Since azul uses the system-native fonts by default, you'll also need
+`libfontconfig1-dev` (which includes expat and freetype2).
+
+Your users will need to install `libfontconfig` and
+`libxcb-xkb1` installed (remember this for packaging rpm or deb packages).
+
+```
+sudo apt install cmake libxcb-xkb-dev libfontconfig1-dev
+```
+
 ## Creating a new project
 
 Once you have Rust and Cargo installed, create a new project in the
