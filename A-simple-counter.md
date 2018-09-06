@@ -1,7 +1,5 @@
 In this tutorial we are going to build a simple application where the user can
-click on a button and increment a counter.
-
-![Azul Counter Application](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_hello_world_button.png)
+click on a button to increment a counter.
 
 ## The data model
 
@@ -245,7 +243,7 @@ it enhances readability of the code, so it's likely to be kept in the framework 
 But let's look at our callback for the counter application:
 
 ```rust
-fn update_counter(app_state: &mut AppState<MyDataModel>, _event: WindowEvent) -> UpdateScreen {
+fn update_counter(app_state: &mut AppState<CounterApplication>, _event: WindowEvent) -> UpdateScreen {
     app_state.data.modify(|state| state.counter += 1);
     UpdateScreen::Redraw
 }
@@ -300,11 +298,17 @@ open a window and start the application:
 
 ```rust
 fn main() {
-    let mut app = App::new(MyDataModel { counter: 0 }, AppConfig::default());
+    let mut app = App::new(CounterApplication { counter: 0 }, AppConfig::default());
     app.create_window(WindowCreateOptions::default(), Css::native()).unwrap();
     app.run().unwrap();
 }
 ```
+This should result in a window with a label and a button that look similar to the picture
+below (exact style can differ depending on the operating system). If you now click the button,
+the number should increase by 1 on each click.
+
+![Azul Counter Application](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_hello_world_button.png)
+
 
 ## Unit testing our app
 
