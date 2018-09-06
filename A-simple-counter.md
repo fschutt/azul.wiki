@@ -30,7 +30,7 @@ Rust / XML.
 
 ```rust
 impl Layout for CounterApplication {
-    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
             .with_callback(On::MouseUp, Callback(update_counter));
@@ -158,7 +158,7 @@ struct CounterApplication {
 }
 
 impl Layout for CounterApplication {
-    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
             .with_callback(On::MouseUp, Callback(update_counter));
