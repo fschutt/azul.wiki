@@ -1,6 +1,8 @@
 In this tutorial we are going to build a simple application where the user can
 click on a button and increment a counter.
 
+![Azul Counter Application](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_hello_world_button.png)
+
 ## The data model
 
 As in the previous tutorial, we're going to start designing what the data model
