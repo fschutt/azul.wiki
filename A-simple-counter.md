@@ -55,18 +55,6 @@ However, not every widget needs the same type of parameters, so the
 `.dom()` function is simply a conventionally named function that
 transforms the given widget into a DOM.
 
-At its core, each `Dom` node holds a certain `NodeType`. There are
-relatively few core node types:
-
-- `Div` - a simple rectangle
-- `Label` - holds a small string (not suited for large texts)
-- `Text` - holds a `TextId` for caching larger amounts of text
-- `GlTexture` - holds a callback to a rendering function that 
-   yields an OpenGL texture
-- `Image` - holds and image ID, kind of like `<img src="..." />` in HTML
-- `Dom` - holds a sub-DOM (which is not the same as a child 
-   DOM, we'll get into the difference later)
-
 Any DOM node can be styled via CSS and the standard widgets simply
 have special CSS class names attached to them - if you wanted to,
 you could overwrite the layout of standard widgets, but for now,
