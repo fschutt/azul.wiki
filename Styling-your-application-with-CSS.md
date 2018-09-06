@@ -1,3 +1,23 @@
+Azul has default visual styles that mimic the OS-native style.
+However, you can overwrite parts (or everything) with your custom CSS styles:
+
+```rust
+let default_css = Css::native();
+let custom_css = Css::new_from_str(include_str!("my_custom.css")).unwrap();
+let both_combined = format!("{}{}", NATIVE_CSS, include_str!("my_custom.css"));
+let both_combined_css = Css::new_from_str(&both_combined ).unwrap();
+```
+
+Note that we have to prepend the `NATIVE_CSS`, since the parser works from
+top to bottom - every style of the builtin styles can be overwritten this way,
+there is nothing inherently special about the built-in styles.
+
+The only thing special about the native styles is that their CSS class names
+all start with `__azul-native`, i.e. `__azul-native-button` for styling 
+buttons, etc. If you want to override the styles of these built-in classes,
+you simply need to create a new class in your `my_custom.css` file that has
+the same CSS class name and any property of the default style will be overwritten.
+
 ## Supported CSS attributes
 
 This is a list of CSS attributes that are currently implemented. They work in
@@ -17,7 +37,7 @@ the same way as on a regular web page, except if noted otherwise:
 - `align-items`                             [see #2]
 - `overflow`, `overflow-x`, `overflow-y`
 - `text-align`                              [see #3]
-- `flex-direction`                          [see #4]
+- `flex-direction`
 
 Notes:
 
@@ -31,7 +51,6 @@ Notes:
     - In release mode, the app doesn't display the image and logs the error
 2.  Currently `align-items` is only implemented to center text vertically
 3.  Justified text is not (yet) supported
-4.  Currently a bit buggy, `flex-direction: column` does not yet work on the root
 
 ## Layout system
 
