@@ -103,3 +103,29 @@ that the state of the previous frame never affects the current frame. Only the
 data model can affect the visual content, there is no `.setBackground("blue")`
 because at some point, you'd have to write a function to un-set the background
 again - this stateful design can quickly lead to visual bugs.
+
+## Remarks
+
+1. Any measurements can be given in `px`, `pt` or `em`. `pt` does not
+   respect high-DPI scaling, while `em` and `px` do. The default is `1em` =
+   `16px * high_dpi_scale`
+2. CSS rules are (within a block), parsed from top to bottom, ex:
+   ```css
+   #my_div {
+       background: image("Cat01");
+       background: linear-gradient("");
+   }
+   ```
+   This will draw a linear gradient, not the image, since the `linear-gradient` rule
+   overwrote the `image` rule.
+3. Maybe the most important thing, cascading is currently extremely buggy,
+   the best result is done if you do everything via classes / ids and not mix them:
+   ```css
+   /* Will work */
+   .general .specific .very-specific { color: black; }
+   /* Won't work */
+   .general #specific .very-specific { color: black; }
+   ```
+
+The CSS parser currently only supports CSS 2.1, not CSS3 attributes. Animations
+are not done in CSS, but rather by using dynamic CSS properties (see above)
