@@ -65,13 +65,6 @@ If you run this code, you should get a window like this:
 
 ![Opening a blank window](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_tutorial_empty_window.png)
 
-The reason the window is black is not because it hasn't been
-drawn to, but because the default color for the root element is black.
-There is a root `div` element in the window - the default layout
-model of Azul is `display:flex` so that one element always stretches to
-its maximum size. In this case, the maximum size is the window width and
-height.
-
 ## An in-depth look
 
 ### The data model
