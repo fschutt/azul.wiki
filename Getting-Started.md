@@ -137,15 +137,14 @@ parent node (except for the root node, which has the window itself as the parent
 Each node has to has a type. `NodeType`s are the foundation, the building blocks of Azul,
 from which all other widget can be built via composition:
 
-```rust
-pub enum NodeType {
-    Div,
-    Label(String),
-    Text(TextId),
-    Image(ImageId),
-    GlTexture(GlTextureCallback),
-}
-```
+- `Div` - a simple rectangle
+- `Label` - holds a small string (not suited for large texts)
+- `Text` - holds a `TextId` for caching larger amounts of text
+- `GlTexture` - holds a callback to a rendering function that 
+   yields an OpenGL texture
+- `Image` - holds and image ID, kind of like `<img src="..." />` in HTML
+- `Dom` - holds a sub-DOM (which is not the same as a child 
+   DOM, we'll get into the difference later)
 
 The DOM node itself however does not only carry its data, it also carries three other
 attributes:
