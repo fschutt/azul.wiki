@@ -2,12 +2,14 @@
 - [Installation](https://github.com/maps4print/azul/wiki/Installation)
 - [Getting Started](https://github.com/maps4print/azul/wiki/Getting-Started)
 - [A simple counter](https://github.com/maps4print/azul/wiki/A-simple-counter)
-- [Timers, daemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Timers,-daemons,-tasks-and-async-IO)
 - Styling your app with CSS
-- Querying DOM information in callbacks
-- SVG drawing
+- [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
 - [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
-- Two-way data binding
+- [Timers, daemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Timers,-daemons,-tasks-and-async-IO)
+- Querying DOM information in callbacks
+- [Two-way data binding](https://github.com/maps4print/azul/wiki/Two-way-data-binding)
+- [Unit testing](https://github.com/maps4print/azul/wiki/Unit-testing)
 
 Misc
 - How do I do X? - Code snippets
+- [Interfacing with the desktop environment](https://github.com/maps4print/azul/wiki/Interfacing-with-the-windowing-system)
