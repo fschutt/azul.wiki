@@ -298,7 +298,7 @@ open a window and start the application:
 
 ```rust
 fn main() {
-    let mut app = App::new(CounterApplication { counter: 0 }, AppConfig::default());
+    let app = App::new(CounterApplication { counter: 0 }, AppConfig::default());
     app.run(Window::new(WindowCreateOptions::default(), Css::native()).unwrap()).unwrap();
 }
 ```
