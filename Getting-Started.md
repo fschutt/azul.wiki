@@ -55,9 +55,9 @@ impl Layout for MyDataModel {
 }
 
 fn main() {
-    let mut app = App::new(MyDataModel { }, AppConfig::default());
-    app.create_window(WindowCreateOptions::default(), Css::native()).unwrap();
-    app.run().unwrap();
+    let app = App::new(MyDataModel { }, AppConfig::default());
+    let window = Window::new(WindowCreateOptions::default(), Css::native()).unwrap();
+    app.run(window).unwrap();
 }
 ```
 
@@ -201,10 +201,9 @@ The `AppConfig` only stores things relevant to the azul framework, not your app 
 such as if logging should be enabled, etc.
 
 ```rust
-app.create_window(WindowCreateOptions::default, Css::native()).unwrap();
+let window = Window::new(WindowCreateOptions::default(), Css::native()).unwrap();
 ```
 
-If you do not create at least one window, this function immediately returns.
 In the WindowCreateOptions, you can set if the window should have decorations,
 transparency, fullscreen mode or a certain position, etc.
 
@@ -214,7 +213,7 @@ override the default styles if you don't like them, we'll get to that in
 the chapter about CSS.
 
 ```rust
-app.run().unwrap();
+app.run(window).unwrap();
 ```
 
 The `run()` function starts your app and keeps running forever until either the 
