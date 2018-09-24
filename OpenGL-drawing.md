@@ -1,6 +1,6 @@
 ## WebRender and OpenGL
 
-The general concept of interacting between OpenGL and webrender is conceptually simple - you draw to a texture,
+The general concept of interacting between OpenGL and webrender is fairly simple - you draw to a texture,
 hand it to webrender and webrender draws it when necessary. What can be quite confusing however, is the
 way that the process of drawing to an OpenGL texture is structured. 
 
