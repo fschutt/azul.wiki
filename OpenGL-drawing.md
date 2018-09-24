@@ -44,7 +44,13 @@ impl Layout for OpenGlAppState {
     }
 }
 
-fn render_my_texture(state: &StackCheckedPointer<OpenGlAppState>, info: WindowInfo, width: usize, height: usize) -> Option<Texture> {
+fn render_my_texture(
+    state: &StackCheckedPointer<OpenGlAppState>, 
+    info: WindowInfo<OpenGlAppState>, 
+    width: usize, 
+    height: usize) 
+-> Option<Texture> 
+{
     let mut texture = info.window.create_texture(width as u32, height as u32);
     texture.as_surface().clear_color(0.0, 1.0, 0.0, 1.0);
     Some(texture)
