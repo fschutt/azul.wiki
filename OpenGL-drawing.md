@@ -4,12 +4,10 @@ The general concept of interacting between OpenGL and webrender is fairly simple
 hand it to webrender and webrender draws it when necessary. What can be quite confusing however, is the
 way that the process of drawing to an OpenGL texture is structured. 
 
-The general problem is that if we'd allow directly pushing a `Texture` into the DOM, there would be no way of
-knowing how large that texture needs to be, which is important for aspect ratio correction and preventing 
-stretched / blurry textures. Since the size of the rectangle that the texture should cover isn't known until
-it is time to layout the frame, we have to "delay" the rendering of the texture. In azuls case, the DOM-building
-step simply pushes a `GlTextureCallback` instead of the texture itself, i.e. a function that will render the
-texture in the future (after the layout step).
+The problem, however, is that if we'd allow directly pushing a `Texture` into the DOM, there would be no way of
+knowing how large that texture needs to be, since the size can depend on the size and number of its sibling DOM nodes.
+We need to know the size of the texture for aspect ratio correction and preventing stretched / blurry textures. 
+Since the size of the rectangle that the texture should cover isn't known until it is time to layout the frame, we have to "delay" the rendering of the texture. In azuls case, the DOM-building step simply pushes a `GlTextureCallback` instead of the texture itself, i.e. a function that will render the texture in the future (after the layout step).
 
 The definition of a `GlTextureCallback` is the following:
 
