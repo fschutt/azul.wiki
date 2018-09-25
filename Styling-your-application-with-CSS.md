@@ -1,23 +1,3 @@
-Azul has default visual styles that mimic the OS-native style.
-However, you can overwrite parts (or everything) with your custom CSS styles:
-
-```rust
-let default_css = Css::native();
-let custom_css = Css::new_from_str(include_str!("my_custom.css")).unwrap();
-let both_combined = format!("{}{}", NATIVE_CSS, include_str!("my_custom.css"));
-let both_combined_css = Css::new_from_str(&both_combined ).unwrap();
-```
-
-Note that we have to prepend the `NATIVE_CSS`, since the parser works from
-top to bottom - every style of the builtin styles can be overwritten this way,
-there is nothing inherently special about the built-in styles.
-
-The only thing special about the native styles is that their CSS class names
-all start with `__azul-native`, i.e. `__azul-native-button` for styling 
-buttons, etc. If you want to override the styles of these built-in classes,
-you simply need to create a new class in your `my_custom.css` file that has
-the same CSS class name and any property of the default style will be overwritten.
-
 ## Supported CSS attributes
 
 This is a list of CSS attributes that are currently implemented. They work in
@@ -26,6 +6,7 @@ the same way as on a regular web page, except if noted otherwise:
 - `border-radius`
 - `background-color`
 - `color`
+- `letter-spacing`
 - `border`
 - `background`                              [see #1]
 - `font-size`
@@ -52,63 +33,110 @@ Notes:
 2.  Currently `align-items` is only implemented to center text vertically
 3.  Justified text is not (yet) supported
 
-## Layout system
+## Creating CSS stylesheets
 
-TODO: Explain how the layout works
+When you create a window, you have to give it a certain CSS stylesheet.
+This stylesheet **cannot be modified during runtime**, which is an important
+limitation. You can, however, create "dynamic properties", which can be dynamically
+updated.
 
-## Dynamic CSS properties
+Azul has four modes on how the CSS is created:
 
-You can override CSS properties from Rust during runtime, but after every frame
-the modifications are cleared again. You do not have to "unset" a CSS style once the
-state of your application changes. Example:
+- `Css::new_from_str(&str)` - parses and creates a stylesheet directly
+- `Css::native()` - creates the styles from the default, OS-native styles
+- `Css::override_native(&str)` - same as `Css::new_from_str`, but applies the user-defined
+styles on top of the OS-native styles, i.e. it "overrides" the OS-native styles with user-defined ones.
 
-```rust
-struct Discord { light_theme: bool }
+If you use a stylesheet that is saved to a separate file, Azul provides two extra
+modes, which are, however, only available in **debug mode** (with `#[cfg(debug_assertions)]`).
 
-impl Layout for Discord {
-    fn layout(&self, _: WindowInfo) -> Dom<Discord> {
-        Dom::new(NodeType::Div)
-            .with_class("background")
-            .with_event(On::MouseOver, Callback(mouse_over_window))
-    }
-}
+- `Css::hot_reload(FilePath)` - hot-reloads a stylesheet from a file every 500ms, good for RAD.
+- `Css::hot_reload_override_native(FilePath)` - same as `hot_reload`, but applies the user-defined
+styles on top of the OS-native styles, i.e. it "overrides" the OS-native styles with user-defined ones.
 
-fn mouse_over_window(_: &mut AppState<Discord>, window: WindowEvent) -> UpdateScreen {
-    window.css.set("theme_background_color", ("color", "#fff")).unwrap();
-    UpdateScreen::Redraw
-}
+If there are errors during parsing, the `hot_reload` function will print the error and use the
+last stylesheet that could be parsed correctly.
 
-fn main() {
-    let css = Css::new_from_string("
-        .hovered {
-            color: [[ theme_background_color | #333 ]];
-        }
-    ").unwrap();
-    let mut app = App::new(Discord { light_theme: false })
-    app.create_window(WindowCreateOptions::default(), css).unwrap();
-    app.run().unwrap();
+## Protected class names
+
+In general, you should avoid defining any CSS classes in your stylesheet that start 
+with `__azul-native-` if you use `Css::native()`, `override_native` or `hot_reload_override_native`.
+Otherwise, you will override built-in native styles, unless that's what you're going for,
+it's better to not name your classes this way.
+
+## Static and dynamic CSS Ids
+
+Azul knows about two types of CSS key-value pairs: static and dynamic. Because
+the CSS is only parsed once (at the start of the application), you cannot modify it
+during runtime. However, you can specify IDs for certain properties, in order to 
+change the style of the application during runtime (for example to change the color 
+of a button on a `On::Hover` or `On::MouseDown` event). This API is also used for
+animations (TODO) and `:hover`, `:focus` pseudo-selectors.
+
+A static CSS property looks like this:
+
+```css
+.my_class {
+    color: #eee;
 }
 ```
 
-The `[[ variable | default ]]` denotes a "dynamic CSS property". If the
-`theme_background_color` variable isn't set for this frame, it will use the
-default. The reason why the CSS state is unset on every frame is to prevent
-forgetting to unset it. Especially with highly conditional styling, this
-can easily lead to bugs (i.e. only set this button to green if a certain setting
-is set to true, but not if today is Wednesday).
+... while a dynamic property looks like this:
 
-The second reason is to make CSS properties testable, i.e. in the same way that
-you can test state properties, you can test CSS properties. Azuls philosophy is
-that the state of the previous frame never affects the current frame. Only the
-data model can affect the visual content, there is no `.setBackground("blue")`
-because at some point, you'd have to write a function to un-set the background
-again - this stateful design can quickly lead to visual bugs.
+```css
+.my_class {
+    color: [[ my_property_id | #eee ]];
+}
+```
+The difference is that you can use the ID (in this case: `"my_property_id"` to
+change the style dynamically from Rust):
+
+```rust
+impl Layout for DataModel {
+    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> { 
+        Dom::new(NodeType::Div)
+        .with_class("my_class")
+        .with_callback(On::MouseOver, Callback(change_the_color_to_grey)) 
+    }
+}
+
+fn change_the_color_to_grey(app_state: &mut AppState<MyDataModel>, event: WindowEvent) -> UpdateScreen {
+    app_state.windows[event.window].css.set_dynamic_property("my_property_id", ("color", "grey")).unwrap();
+    UpdateScreen::Redraw
+}
+```
+
+**Notice that we don't have to un-set the color again.** This is because dynamic
+CSS properties only stay active for one frame, and need to be re-applied on each
+frame - this is a concious design choice to not make the visual style depend on a
+sequence of actions that have to be executed and thereby make the style more
+unit-testing friendly.
+
+Also notice: If the `set_dynamic_property` gets a different type for your ID (let's say you
+typed `height` instead of `width`, it will not override the target value, but print an 
+error (if logging is enabled)).
+
+## Layout system
+
+The layout model follows closely to the CSS flexbox model (although many properties aren't implemented yet):
+
+- align the content across the main axis with `flex-direction`
+- If the width and height is not constrained, the rectangle will take up as much width
+  and height as possible, by default the width / height of the parent
+- Nest the layout to get more intricate and complicated layouts
+- When a rectangle is marked as `position: absolute`, it will search up the DOM tree for the nearest
+  `position: relative` or `position: absolute` rectangle and use the `top, left, right, bottom` properties
+  to position itself relative to that rectangle
+- Z-indexing is currently only determined by the stacking order, there is no `z-index` attribute yet
+- `inline` blocks are non-existent. The reason for this is that if you need inline blocks, you'll likely
+  need a bit more complicated layout. For this purpose, you can use absolute and relative positioning if you
+  want to lay rectangles behind the text and use the text metrics themselves to calculate the offsets.
+  For regular inline-block content, just use `flex-direction` with a wrapper div.
 
 ## Remarks
 
-1. Any measurements can be given in `px`, `pt` or `em`. `pt` does not
-   respect high-DPI scaling, while `em` and `px` do. The default is `1em` =
-   `16px * high_dpi_scale`
+1. All measurements respect HiDPI screens and azul is fully HiDPI aware. Em values
+   are measured as `1em = 16px`
 2. CSS rules are (within a block), parsed from top to bottom, ex:
    ```css
    #my_div {
