@@ -141,7 +141,7 @@ The layout model follows closely to the CSS flexbox model (although many propert
    ```css
    #my_div {
        background: image("Cat01");
-       background: linear-gradient("");
+       background: linear-gradient("105deg, red, blue");
    }
    ```
    This will draw a linear gradient, not the image, since the `linear-gradient` rule
