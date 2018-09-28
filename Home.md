@@ -1,6 +1,6 @@
 # Welcome
 
-The Azul GUI toolkit is a free, functional, MVVM-oriented
+The Azul GUI toolkit is a free, functional, IMGUI-oriented
 GUI framework for rapid prototyping of desktop applications
 written in Rust, supported by the Mozilla WebRender rendering engine.
 
