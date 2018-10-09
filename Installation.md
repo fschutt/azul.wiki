@@ -65,8 +65,14 @@ lines beneath the [dependencies] section:
 
 ```toml
 [dependencies]
-azul = "*"
+azul = { git = "https://github.com/maps4print/azul" }
 ```
+
+**WARNING: ** Azul has not yet been released on crates.io, therefore,
+there is no package available. This guide will be updated once the
+first stable version releases. It is recommended to version-lock your
+dependency with `{ git = "...", rev = "the_last_commit_hash" }`, so
+that you know which commit you are using.
 
 This will pull in the latest stable version of azul. Open the
 `/my_first_azul_app/src/main.rs` file and edit it to look like this:
