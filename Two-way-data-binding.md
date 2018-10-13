@@ -1,4 +1,4 @@
-# What is two-way data binding?
+## What is two-way data binding?
 
 Two way data binding (at least Azul's definition of it) is when a component (for this example
 let's say a text field or a spreadsheet) can update it's own state (for example, to react to
