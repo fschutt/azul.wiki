@@ -1,5 +1,3 @@
-Before you get started with Azul, you will have to install it first:
-
 ## Installing a supported Rust compiler
 
 Azul (version 0.1.0) is supported on Rust 1.28 or newer. Please ensure that you have the right compiler
@@ -7,16 +5,16 @@ version, by running `rustc -vV` after installation to check the version number.
 
 ### Windows
 
-!!! warning
-    If you get prompted to install the MSVC toolchain, please download both the
-    Visual C++ tools (available from [here](https://www.visualstudio.com/downloads/#build-tools-for-visual-studio-2017))
-    and install the Windows 8 or 10 SDK (which contains the actual linker) from
-    the Visual Studio Tools installer.
+> ### Note
+> If you get prompted to install the **MSVC toolchain**, please download both the
+> Visual C++ tools (available from [here](https://www.visualstudio.com/downloads/#build-tools-for-visual-studio-2017))
+> and install the Windows 8 or 10 SDK (which contains the actual linker) from
+> the Visual Studio Tools installer.
 
-!!! warning
-    If you choose the MinGW / GNU toolchain on windows, 32-bit support is missing,
-    due to problems with a C dependency. Because of this, we recommend you to use
-    the MSVC toolchain on Windows.
+> ### Note
+> If you choose the **MinGW toolchain** on windows, 32-bit support is missing,
+> due to problems with a C dependency. Because of this, we recommend you to use
+> the MSVC toolchain on Windows or use a 64-bit compiler.
 
 ```
 DownloadFile https://win.rustup.rs/ -FileName rustup-init.exe
