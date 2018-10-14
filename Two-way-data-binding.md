@@ -332,7 +332,7 @@ impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         // Tip: Dom<T> implements FromIterator - useful for lists and collections!
         my_text_inputs.iter().map(|text_input| {
-            Dom::new(NodeType::Label(self.text_field_string))
+            Dom::new(NodeType::Label(text_input.string.clone()))
         }).collect()
         .with_callback(On::KeyDown, Callback(update_all_the_text_fields)))
     }
