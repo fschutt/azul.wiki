@@ -179,6 +179,9 @@ indirection and creates problems with mutability.
 The solution (and the unsafe part) is to require the programmer to push a `&TextInputState` into the Dom 
 (which erases the original `TextInputState` type so that we can store multiple heterogenous types 
 (`&TextInputState`, `&CalendarState`, `&MyCoolComponent`) inside a homogeneous `Vec<StackCheckedPointer>`.
+
+![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
+
 The creator of the component has now to watch out for one thing - in the callback, he gets a 
 `StackCheckedPointer` back - which is the same type-erased pointer that he pushed into the DOM earlier.
 Now the `StackCheckedPointer` can be casted back to a `&TextInputState`, which "reconstructs" the type:
@@ -197,14 +200,16 @@ for the `T` is also valid. Second, Azul knows that any pointer to memory inside 
 in the range of `&T as usize` to `&T as usize + sizeof::<T>() as usize`. Meaning:
 
 ```rust
+use std::mem::size_of;
+
 struct Something {
     a: u32,
     b: Vec<u32>,
 }
 
 fn check_stack_or_heap<T, U>(haystack: &T, needle: &U) -> bool {
-    (needle as usize >= haystack as usize) &&
-    (needle as usize + sizeof::<U> <= haystack as usize + size_of::<T>())
+    needle as usize >= haystack as usize &&
+    needle as usize + size_of::<U> <= haystack as usize + size_of::<T>()
 }
 
 fn main() {
@@ -237,7 +242,7 @@ down the page.
 Now what Azul knows about the `*const ()` is that:
 
 1. The pointer is inside the boundaries of `T` to `T + size_of::<T>()` - as long as `T` is alive, 
-   the pointer is also alive.
+   the pointer points to valid memory.
 2. If we have unique mutable access to `T`, we also have unique mutable access to the pointer (since 
    we checked that the pointer is a sub-part of the memory of `T`). Therefore, no aliasing occurs, 
    therefore no undefined behaviour or race conditions are possible.
@@ -251,6 +256,108 @@ thing that a programmer can potentially mess up:
 > If you use `StackCheckedPointer::invoke_mut()`, then you **must** make sure that the 
 > `StackCheckedPointer` gets casted to the same type that you originally pushed into the `Dom`.
 
+## Heap-allocated states
 
+As mentioned earlier, what happens when you do want to create a variable number of `TextInputState`s?
+You can't stack-allocate them, because that wouldn't pass the `StackCheckedPointer::new()` test. The way
+to solve this is to require a bit of help from the application programmer - first, instead of `.unwrap()`-ing the `StackCheckedPointer`, we simply don't push a `DefaultCallback`:
 
-![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
+```rust
+struct TextInput<T: Layout> {
+    // Make this optional!
+    callback_id: Option<DefaultCallbackId>,
+    marker: PhantomData<T>,
+}
+
+impl<T: Layout> TextInput<T> {
+
+    pub fn new(
+        window: &mut FakeWindow<T>, 
+        state_to_bind: &TextInputState, 
+        full_data_model: &T) 
+    -> Self 
+    {
+        let callback_id = StackCheckedPointer::new(full_data_model, state_to_bind).and_then(|ptr| {
+            window.push_callback(ptr, DefaultCallback(Self::update_text_field))
+        });
+        Self { callback_id, marker: PhantomData }
+    }
+
+    pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
+        let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
+        if let Some(callback_id) = self.callback_id {
+            container_div.push_default_callback_id(On::KeyDown, self.callback_id);
+        }
+        container_div.push_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
+        container_div
+    }
+}
+```
+
+Now, if the `TextInputState` is stack-allocated, everything works as expected, but if the `TextInputState`
+is stored in a `Vec` - the field will still render, but not react to input events. The idea is the following:
+When an application programmer creates a `Vec<TextInputState>`, what he actually wants to know is what the 
+index of the hit item was. Note that we originally exposed the `TextInputState::update_state` as **public**,
+which is now important. So, a user could have a `Vec<TextInputState>` and then call 
+`my_input_states[x].update_state()` inside of a regular callback safely - without any unsafe code.
+
+For this to work, you need to watch out for two things:
+
+- Only items that have any `Callback`s or `DefaultCallback`s attached to them get inserted into the list of
+  potential hit-testable items. Since we can't call `div.push_default_callback_id()`, because we have 
+  no `DefaultCallbackId`, we need some other way of telling azul that it should hit-test this item.
+- The application programmer needs to attach a callback to the **direct parent** of the items. Since container
+  divs are (excluding edge cases) always larger than their children, this means that if the parent div was hit,
+  it is likely that at least one of the child divs was hit, too.
+
+So the creator of the `TextInput` needs to make the child div hit-testable:
+
+```rust
+    if let Some(callback_id) = self.callback_id {
+        container_div.push_default_callback_id(On::KeyDown, self.callback_id);
+    } else {
+        container_div.make_hit_testable(On::KeyDown);
+    }
+```
+
+And the application programmer needs to remember that any heap-allocated `TextInputState`s need to be 
+hit-test seperately:
+
+```rust
+struct MyApp {
+    my_text_inputs: Vec<TextInputState>,
+}
+
+impl Layout for DataModel {
+    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
+        // Tip: Dom<T> implements Iterator and IntoIterator - useful for lists and collections!
+        my_text_inputs.iter().map(|text_input| {
+            Dom::new(NodeType::Label(self.text_field_string))
+        }).collect()
+        .with_callback(On::KeyDown, Callback(update_all_the_text_fields)))
+    }
+}
+
+// Calls the public `TextInputState::update_state` function if any child div was hit
+fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent) -> UpdateScreen {
+     if let Some(child_idx) = state.windows[event.window].dom.get_hit_children(On::KeyDown, event.current_hit_item) {
+         state.data.lock().unwrap().my_text_inputs[child_idx].update_state(state.without_data(), event)
+     } else {
+          UpdateScreen::DontRedraw
+     }
+}
+```
+
+Of course, you can wrap all of this in another (stack-allocated) component, i.e. `TextInputListComponent` and
+manage the delegation of callbacks inside the `TextInputListComponent::dom()` function, for example. This allows
+you to create reusable components and callbacks for your custom components and reuse these components as plug-ins
+from external libraries.
+
+## Summary
+
+In this chapter you have learned:
+
+- Why the callback model is slightly more complicated than in other frameworks
+- Why a text input suddenly stops working if you put it on the heap instead of the stack
+- What to watch out for when implementing custom components
+- How to create heap-allocated lists of custom components and work around the current limitations
