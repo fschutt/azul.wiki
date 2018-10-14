@@ -209,7 +209,7 @@ struct Something {
 
 fn check_stack_or_heap<T, U>(haystack: &T, needle: &U) -> bool {
     needle as usize >= haystack as usize &&
-    needle as usize + size_of::<U> <= haystack as usize + size_of::<T>()
+    needle as usize + size_of::<U>() <= haystack as usize + size_of::<T>()
 }
 
 fn main() {
