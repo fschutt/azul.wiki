@@ -59,6 +59,99 @@ and `Calendar`) are implemented in the same way, there isn't any special-casing 
 widgets - every "standard widget" is a custom component in itself (which is a part of what 
 makes azul stand out in terms of composability).
 
+### Example code
+
+Here is the full code for the text input we'll write. Without further explanation, 
+just try to look at the code and see if you can figure out what it does:
+
+```rust
+struct TextInput<T: Layout> {
+    callback_id: DefaultCallbackId,
+    marker: PhantomData<T>,
+}
+
+pub struct TextInputState {
+    pub text: String 
+}
+
+impl<T: Layout> TextInput<T> {
+
+    pub fn new(window: &mut FakeWindow<T>, state_to_bind: &TextInputState, full_data_model: &T) -> Self {
+        let ptr = StackCheckedPointer::new(full_data_model, state_to_bind).unwrap();
+        let callback_id = window.push_callback(ptr, DefaultCallback(Self::update_text_field));
+        Self { callback_id, marker: PhantomData }
+    }
+
+    pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
+        let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
+        container_div.push_default_callback_id(On::KeyDown, self.callback_id);
+        container_div.push_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
+        container_div
+    }
+
+    fn update_text_field(
+        data: &StackCheckedPointer<T>, 
+        app_state_no_data: AppStateNoData<T>, 
+        window_event: WindowEvent
+    ) -> UpdateScreen {
+        unsafe { data.invoke_mut(Self::update_text_field_inner, app_state_no_data, window_event) }
+    }
+
+    pub fn update_text_field_inner(
+        &mut self, 
+        app_state_no_data: AppStateNoData<T>, 
+        window_event: WindowEvent
+    ) -> UpdateScreen {
+        let keyboard_state = app_state_no_data.windows[event.window].get_keyboard_state();
+        if let Some(ch) = keyboard_state.latest_virtual_keycode.and_then(|vk| virtual_key_code_to_char(vk)) {
+            self.text.push(ch);
+            UpdateScreen::Redraw
+        } else {
+            UpdateScreen::DontRedraw
+        }
+    }
+}
+```
+
+And from the users side, here's how you'd instantiate and render a text input field that auto-updates the
+given `TextInputState`:
+
+```rust
+struct MyAppData {
+    text_input_1: TextInputState,
+}
+
+impl Layout for MyAppData {
+    fn layout(&self, info: WindowInfo<Self>) -> Dom<Self> {
+        TextInput::new(info.window, &self.text_input, &self).dom(&self.text_input)
+    }
+}
+```
+
+A few things to note:
+
+- `TextInput::update_text_field` contains a line of unsafe code, but *it is a private function*. This is good,
+  because we know that any unsafe code mistakes can only happen inside of this module, not outside of it. If you
+  write your own components, **never make this function public**. On the other hand, you have 
+  `TextInput::update_text_field_inner` marked as public - this is important for delegating events, which we'll
+  get into later on.
+- The function signatures for `update_text_field` and `update_text_field_inner` are exactly the same, except for
+  the first argument.
+- `push_default_callback_id` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
+  a `KeyDown` event is emitted by the user.
+- `push_callback` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
+  construction.
+- `TextInput` has a `PhantomData<T>` field, so that we can be sure that `Dom<T>`, `DefaultCallback<T>` 
+   and so on all use the same type for `T`.
+
+Now we managed to move the code from the user side into a reusable component, but how is it possible
+that the component can update its own state (which requires mutable access) while the application itself
+is immutably borrowed? And what is `StackCheckedPointer` doing?
+
+### Stack-checked pointers
+
+TODO
+
 ![Azul Default Callback Memory Model Stack Heap](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_1.png)
 
 ![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
