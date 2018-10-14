@@ -252,7 +252,7 @@ would allow casting pointers via a `TypeId` (a unique ID that the compiler gener
 however, this isn't part of the Rust type system (and compiler) right now. So this work is the only
 thing that a programmer can potentially mess up:
 
-> ## Summary
+> ### Summary
 > If you use `StackCheckedPointer::invoke_mut()`, then you **must** make sure that the 
 > `StackCheckedPointer` gets casted to the same type that you originally pushed into the `Dom`.
 
