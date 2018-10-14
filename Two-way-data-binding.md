@@ -94,10 +94,13 @@ impl<T: Layout> TextInput<T> {
         app_state_no_data: AppStateNoData<T>, 
         window_event: WindowEvent
     ) -> UpdateScreen {
-        unsafe { data.invoke_mut(Self::update_text_field_inner, app_state_no_data, window_event) }
+        unsafe { data.invoke_mut(TextInputState::update_text_field_state, app_state_no_data, window_event) }
     }
+}
 
-    pub fn update_text_field_inner(
+impl TextInputState {
+
+    pub fn update_text_field_state(
         &mut self, 
         app_state_no_data: AppStateNoData<T>, 
         window_event: WindowEvent
