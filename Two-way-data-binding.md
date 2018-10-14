@@ -330,7 +330,7 @@ struct MyApp {
 
 impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
-        // Tip: Dom<T> implements Iterator and IntoIterator - useful for lists and collections!
+        // Tip: Dom<T> implements FromIterator - useful for lists and collections!
         my_text_inputs.iter().map(|text_input| {
             Dom::new(NodeType::Label(self.text_field_string))
         }).collect()
