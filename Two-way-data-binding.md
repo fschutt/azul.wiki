@@ -94,18 +94,13 @@ impl<T: Layout> TextInput<T> {
         app_state_no_data: AppStateNoData<T>, 
         window_event: WindowEvent
     ) -> UpdateScreen {
-        unsafe { data.invoke_mut(TextInputState::update_text_field_state, app_state_no_data, window_event) }
+        unsafe { data.invoke_mut(TextInputState::update_state, app_state_no_data, window_event) }
     }
 }
 
 impl TextInputState {
-
-    pub fn update_text_field_state(
-        &mut self, 
-        app_state_no_data: AppStateNoData<T>, 
-        window_event: WindowEvent
-    ) -> UpdateScreen {
-        let keyboard_state = app_state_no_data.windows[event.window].get_keyboard_state();
+    pub fn update_state<T: Layout>(&mut self, app_state: AppStateNoData<T>, window_event: WindowEvent) -> UpdateScreen {
+        let keyboard_state = app_state.windows[event.window].get_keyboard_state();
         if let Some(ch) = keyboard_state.latest_virtual_keycode.and_then(|vk| virtual_key_code_to_char(vk)) {
             self.text.push(ch);
             UpdateScreen::Redraw
@@ -133,19 +128,19 @@ impl Layout for MyAppData {
 
 A few things to note:
 
-- `TextInput::update_text_field` contains a line of unsafe code, but *it is a private function*. This is good,
+- `TextInput::update_text_field()` contains a line of unsafe code, but *it is a private function*. This is good,
   because we know that any unsafe code mistakes can only happen inside of this module, not outside of it. If you
-  write your own components, **never make this function public**. On the other hand, you have 
-  `TextInput::update_text_field_inner` marked as public - this is important for delegating events, which we'll
-  get into later on.
-- The function signatures for `update_text_field` and `update_text_field_inner` are exactly the same, except for
+  write your own components, **never make this function public**.
+- `TextInputState::update_text_field_inner()` marked as public - this is important for delegating events,
+  which we'll get into later on.
+- The function signatures for `update_text_field()` and `update_state()` are exactly the same, except for
   the first argument.
-- `push_default_callback_id` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
+- `push_default_callback_id()` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
   a `KeyDown` event is emitted by the user.
-- `push_callback` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
+- `push_callback()` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
   construction.
 - `TextInput` has a `PhantomData<T>` field, so that we can be sure that `Dom<T>`, `DefaultCallback<T>` 
-   and so on all use the same type for `T`.
+  and so on all use the same type for `T`.
 
 Now we managed to move the code from the user side into a reusable component, but how is it possible
 that the component can update its own state (which requires mutable access) while the application itself
