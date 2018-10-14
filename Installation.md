@@ -2,7 +2,8 @@ Before you get started with Azul, you will have to install it first:
 
 ## Installing a supported Rust compiler
 
-Azul (version 0.1.0) is supported on the Rust 1.26 stable compiler.
+Azul (version 0.1.0) is supported on Rust 1.28 or newer. Please ensure that you have the right compiler
+version, by running `rustc -vV` after installation to check the version number.
 
 ### Windows
 
@@ -22,13 +23,17 @@ DownloadFile https://win.rustup.rs/ -FileName rustup-init.exe
 rustup-init -yv --default-toolchain stable --default-host x86_64-pc-windows-msvc
 ```
 
-...or download the windows installer from here.
+...or download the windows installer manually from [https://win.rustup.rs/](https://win.rustup.rs/).
 
 ### Linux / Mac
 
 ```
 curl https://sh.rustup.rs -sSf | sh
 ```
+
+If you do not trust executing a remote script, download the script seperately, review it and
+then execute it. You can also find the installation instructions for Rust on the 
+[main website](https://www.rust-lang.org/en-US/install.html).
 
 ## Installing system dependencies (Linux only)
 
@@ -46,6 +51,9 @@ Your users will need to install `libfontconfig` and
 ```
 sudo apt install cmake libxcb-xkb-dev libfontconfig1-dev
 ```
+
+Other dependencies are statically linked in all binaries, you don't need to
+worry about managing them.
 
 ## Creating a new project
 
