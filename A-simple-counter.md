@@ -1,5 +1,6 @@
 In this tutorial we are going to build a simple application where the user can
-click on a button to increment a counter.
+click on a button to increment a counter. It shows how to create a data model,
+create a UI for said data model and react to user input.
 
 ## The data model
 
