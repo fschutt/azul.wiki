@@ -158,10 +158,99 @@ is immutably borrowed? And what is `StackCheckedPointer` doing?
 
 ### Stack-checked pointers
 
-TODO
+Updating state automatically requires us to have some form of mutable access to that state. However, 
+we can't have any mutable pointers in the `layout(&self) -> Dom<Self>` function, because the
+application model is already mutably borrowed. But what Azul knows is that the `DefaultCallback` 
+isn't **used** immediately, it's only used once we actually invoke the callback, which can only
+happen after the DOM construction is finished (because without a DOM, there would be no callbacks).
+
+The next problem is that we can push a pointer into the DOM, but we can't store references to two 
+different types within the Dom. You could wrap everything in a `Vec<Box<Any>>`, and then call something like
+`dom.push_callback(Box::new(text_input_state.clone()))` - but then we would need to store the 
+`TextInputState` inside the `Dom` which we don't want. What we'd technically want is a 
+`Vec<Box<&Any>>`, but then the problem is: how do we get the type of `Box<&Any>` back to a 
+`Box<&mut TextInputState>`? And even if you could downcast a `Box<&Any>` to a `Box<&TextInputState>`, you'd 
+still need to cast the `&TextInputState` to a `&mut TextInputState`, in order to do anything with it - 
+so the boxed trait does nothing for aliasing safety or type safety here. Boxed traits are a useful tool, 
+but in this situation, they don't help with type safety at all - whether you cast void pointers or 
+downcast a `Box<Any>`, both solutions can crash at runtime, but the `Box<Any>` needs multiple layers of 
+indirection and creates problems with mutability.
+
+The solution (and the unsafe part) is to require the programmer to push a `&TextInputState` into the Dom 
+(which erases the original `TextInputState` type so that we can store multiple heterogenous types 
+(`&TextInputState`, `&CalendarState`, `&MyCoolComponent`) inside a homogeneous `Vec<StackCheckedPointer>`.
+The creator of the component has now to watch out for one thing - in the callback, he gets a 
+`StackCheckedPointer` back - which is the same type-erased pointer that he pushed into the DOM earlier.
+Now the `StackCheckedPointer` can be casted back to a `&TextInputState`, which "reconstructs" the type:
+
+![Azul Default Callback - Invoking default callbacks](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_3.png)
+
+However, if we want to access the `&TextInputState` mutably - isn't `&Thing as *const () as &mut Thing`
+undefined behaviour? And how do we know that the pointer didn't point to the heap, and was erased (so that
+we don't have a dangling pointer to deleted memory)? To answer these questions, we have to take a look at
+how Azul wraps the data model and what is know about it:
 
 ![Azul Default Callback Memory Model Stack Heap](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_1.png)
 
-![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
+Azul knows that the data model lives inside the `App` struct. So as long as the `App` is active, the lifetime
+for the `T` is also valid. Second, Azul knows that any pointer to memory inside of the data model has to be
+in the range of `&T as usize` to `&T as usize + sizeof::<T>() as usize`. Meaning:
 
-![Azul Default Callback - Invoking default callbacks](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_3.png)
+```rust
+struct Something {
+    a: u32,
+    b: Vec<u32>,
+}
+
+fn check_stack_or_heap<T, U>(haystack: &T, needle: &U) -> bool {
+    (needle as usize >= haystack as usize) &&
+    (needle as usize + sizeof::<U> <= haystack as usize + size_of::<T>())
+}
+
+fn main() {
+    let something = Something { a: u32, b: vec![0, 1, 2, 3] };
+    
+    // true: The address of `something` is 0x1234, the size of X is `0x1234 + 16 bytes`, so
+    // `&something.a` will be at `0x1234 + 4 bytes`, which is in the range of the
+    // `something` struct, therefore `something.a` is contained in the `something` struct.
+    //
+    // Ergo, the memory for `something.a` will live as long as `something` itself
+    check_stack_or_heap(&something, &something.a);
+
+    // Also true: The vec itself (adress, len, capacity) is also stack-allocated and lives as
+    // long as the `something` struct!
+    check_stack_or_heap(&something, &something.b);
+
+    // False: `&something.b[3]` accesses the adress of a heap-allocated element.
+    check_stack_or_heap(&something, &something.b[3]);
+}
+```
+
+The reason why azul can't allow heap-allocated pointers is fairly simple - what happens if a callback is
+called that removes the heap element that the `*const ()` points at? All subsequent callbacks wouldn't 
+know about this change and would dereference an invalid pointer. The lifetime of the `*const ()` wouldn't
+be under the control of azul - while technically possible, it would be bound to be misused. However, there
+is an easy workaround for this problem (for example, if you wanted to create multiple, heap-allocated
+`TextInputState`s where you don't know how many you need at compile time?), which will be explained further
+down the page.
+
+Now what Azul knows about the `*const ()` is that:
+
+1. The pointer is inside the boundaries of `T` to `T + size_of::<T>()` - as long as `T` is alive, 
+   the pointer is also alive.
+2. If we have unique mutable access to `T`, we also have unique mutable access to the pointer (since 
+   we checked that the pointer is a sub-part of the memory of `T`). Therefore, no aliasing occurs, 
+   therefore no undefined behaviour or race conditions are possible.
+
+The only thing that Azul doesn't know is the type of `T`. This would technically be solvable if Rust
+would allow casting pointers via a `TypeId` (a unique ID that the compiler generates for each type), 
+however, this isn't part of the Rust type system (and compiler) right now. So this work is the only
+thing that a programmer can potentially mess up:
+
+> ## Summary
+> If you use `StackCheckedPointer::invoke_mut()`, then you **must** make sure that the 
+> `StackCheckedPointer` gets casted to the same type that you originally pushed into the `Dom`.
+
+
+
+![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
