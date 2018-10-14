@@ -76,7 +76,12 @@ pub struct TextInputState {
 
 impl<T: Layout> TextInput<T> {
 
-    pub fn new(window: &mut FakeWindow<T>, state_to_bind: &TextInputState, full_data_model: &T) -> Self {
+    pub fn new(
+        window: &mut FakeWindow<T>, 
+        state_to_bind: &TextInputState, 
+        full_data_model: &T) 
+    -> Self 
+    {
         let ptr = StackCheckedPointer::new(full_data_model, state_to_bind).unwrap();
         let callback_id = window.push_callback(ptr, DefaultCallback(Self::update_text_field));
         Self { callback_id, marker: PhantomData }
@@ -99,7 +104,12 @@ impl<T: Layout> TextInput<T> {
 }
 
 impl TextInputState {
-    pub fn update_state<T: Layout>(&mut self, app_state: AppStateNoData<T>, window_event: WindowEvent) -> UpdateScreen {
+    pub fn update_state<T: Layout>(
+        &mut self, 
+        app_state: AppStateNoData<T>, 
+        window_event: WindowEvent) 
+    -> UpdateScreen 
+    {
         let keyboard_state = app_state.windows[event.window].get_keyboard_state();
         if let Some(ch) = keyboard_state.latest_virtual_keycode.and_then(|vk| virtual_key_code_to_char(vk)) {
             self.text.push(ch);
@@ -116,12 +126,12 @@ given `TextInputState`:
 
 ```rust
 struct MyAppData {
-    text_input_1: TextInputState,
+    my_text_input_1: TextInputState,
 }
 
 impl Layout for MyAppData {
     fn layout(&self, info: WindowInfo<Self>) -> Dom<Self> {
-        TextInput::new(info.window, &self.text_input, &self).dom(&self.text_input)
+        TextInput::new(info.window, &self.my_text_input_1, &self).dom(&self.text_input)
     }
 }
 ```
