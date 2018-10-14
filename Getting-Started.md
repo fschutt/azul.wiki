@@ -143,8 +143,9 @@ from which all other widget can be built via composition:
 - `GlTexture` - holds a callback to a rendering function that 
    yields an OpenGL texture
 - `Image` - holds and image ID, kind of like `<img src="..." />` in HTML
-- `Dom` - holds a sub-DOM (which is not the same as a child 
-   DOM, we'll get into the difference later)
+- `Dom` - holds a callback that can generate a different DOM, given a certain
+   width or height: Useful for infinite / very large data structures that can't be 
+   rendered all-at-once like tables or long lists
 
 The DOM node itself however does not only carry its data, it also carries three other
 attributes:
