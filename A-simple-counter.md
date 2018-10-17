@@ -203,12 +203,12 @@ because that would require the label to know about the text input field,
 thereby coupling them together.
 
 A callback function has to have a certain signature (the arguments it takes):
-It takes a mutable reference to the `AppState<T>` and a `WindowEvent` (which 
+It takes a mutable reference to the `AppState<T>` and a `WindowEvent<T>` (which 
 is not a traditional event like `MouseOver` or something like that, more on
 that design choice later).
 
 ```rust
-fn my_callback(state: &mut AppState<CounterApplication>, event: WindowEvent) -> UpdateScreen { /**/ }
+fn my_callback(state: &mut AppState<T>, event: WindowEvent<T>) -> UpdateScreen { /**/ }
 ```
 
 The first thing you've probably noticed is that we don't have a `&mut CounterApplication`,
@@ -244,7 +244,7 @@ it enhances readability of the code, so it's likely to be kept in the framework 
 But let's look at our callback for the counter application:
 
 ```rust
-fn update_counter(app_state: &mut AppState<CounterApplication>, _event: WindowEvent) -> UpdateScreen {
+fn update_counter(app_state: &mut AppState<CounterApplication>, _event: WindowEvent<CounterApplication>) -> UpdateScreen {
     app_state.data.modify(|state| state.counter += 1);
     UpdateScreen::Redraw
 }
@@ -309,7 +309,7 @@ the number should increase by 1 on each click.
 
 ![Azul Counter Application](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_hello_world_button.png)
 
-
+<!--
 ## Unit testing our app
 
 This is one of the places that azul shines at - because the callback is a simple
@@ -346,6 +346,7 @@ let expected_state = CounterApplication { counter: 1, .. Default::default() };
 my_button_click_handler(&mut initial_state, WindowEvent::default());
 assert_eq!(app_state.data.lock().unwrap(), expected_state);
 ```
+-->
 
 ## Summary
 
