@@ -332,7 +332,7 @@ impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         // Tip: Dom<T> implements FromIterator - useful for lists and collections!
         my_text_inputs.iter().map(|text_input| {
-            Dom::new(NodeType::Label(text_input.string.clone()))
+            TextInput::new(info.window, &self.my_text_input_1, &self).dom()
         }).collect()
         .with_callback(On::KeyDown, Callback(update_all_the_text_fields)))
     }
@@ -340,7 +340,7 @@ impl Layout for DataModel {
 
 // Calls the public `TextInputState::update_state` function if any child div was hit
 fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent) -> UpdateScreen {
-     if let Some(child_idx) = state.windows[event.window].dom.get_hit_children(On::KeyDown, event.current_hit_item) {
+     if let Some((child_idx, _child_hash)) = event.get_first_hit_child(event.hit_dom_node, On::MouseDown) {
          state.data.lock().unwrap().my_text_inputs[child_idx].update_state(state.without_data(), event)
      } else {
           UpdateScreen::DontRedraw
