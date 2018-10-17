@@ -5,20 +5,28 @@ the same way as on a regular web page, except if noted otherwise:
 
 - `border-radius`
 - `background-color`
-- `color`
+- `color` (also as an non-standard alias: `font-color`)
 - `letter-spacing`
 - `border`
+- `padding`
+- `margin`
 - `background`                              [see #1]
 - `font-size`
-- `font-family`                             [see #1]
+- `font-family`
 - `box-shadow`
 - `line-height`
+- `position`: [`static` | `relative` | `absolute`]
+- `top`, `left`, `right`, `bottom` (only affects relative and absolute positioned items)
 - `width`, `min-width`, `max-width`
 - `height`, `min-height`, `max-height`
-- `align-items`                             [see #2]
 - `overflow`, `overflow-x`, `overflow-y`
-- `text-align`                              [see #3]
+- `text-align`                              [see #2]
 - `flex-direction`
+- `flex-grow`
+- `flex-shrink` (parses, but currently has no effect)
+- `flex-wrap` (parses, but currently has no effect)
+- `justify-content` (also as an non-standard alias: `align-main-axis`)
+- `align-items` (also as an non-standard alias: `align-cross-axis`)
 
 Notes:
 
@@ -30,8 +38,7 @@ Notes:
     but forgot to add the image), the following happens:
     - In debug mode, the app crashes with a descriptive error message
     - In release mode, the app doesn't display the image and logs the error
-2.  Currently `align-items` is only implemented to center text vertically
-3.  Justified text is not (yet) supported
+2.  Justified text is not (yet) supported
 
 ## Creating CSS stylesheets
 
