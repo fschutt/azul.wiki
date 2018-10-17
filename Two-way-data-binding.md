@@ -18,7 +18,7 @@ impl Layout for DataModel {
     }
 }
 
-fn update_text_field(state: &mut AppState<DataModel>, event: WindowEvent) -> UpdateScreen {
+fn update_text_field(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
      let last_char = state.windows[event.window].get_keyboard_state().last_key;
      state.modify(|state| state.text_field_string.push(last_char));
      UpdateScreen::Redraw
@@ -97,7 +97,7 @@ impl<T: Layout> TextInput<T> {
     fn update_text_field(
         data: &StackCheckedPointer<T>, 
         app_state_no_data: AppStateNoData<T>, 
-        window_event: WindowEvent
+        window_event: WindowEvent<T>
     ) -> UpdateScreen {
         unsafe { data.invoke_mut(TextInputState::update_state, app_state_no_data, window_event) }
     }
@@ -107,7 +107,7 @@ impl TextInputState {
     pub fn update_state<T: Layout>(
         &mut self, 
         app_state: AppStateNoData<T>, 
-        window_event: WindowEvent) 
+        window_event: WindowEvent<T>) 
     -> UpdateScreen 
     {
         let keyboard_state = app_state.windows[event.window].get_keyboard_state();
@@ -339,7 +339,7 @@ impl Layout for DataModel {
 }
 
 // Calls the public `TextInputState::update_state` function if any child div was hit
-fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent) -> UpdateScreen {
+fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
      if let Some((child_idx, _child_hash)) = event.get_first_hit_child(event.hit_dom_node, On::MouseDown) {
          state.data.lock().unwrap().my_text_inputs[child_idx].update_state(state.without_data(), event)
      } else {
