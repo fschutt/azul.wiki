@@ -33,7 +33,7 @@ This timer, by itself, will count up towards infinity, but we can limit the time
 terminate itself after 5 seconds:
 
 ```rust
-fn on_start_timer_btn_clicked(app_state: &mut AppState<MyDataModel>, _: WindowEvent) 
+fn on_start_timer_btn_clicked(app_state: &mut AppState<MyDataModel>, _: WindowEvent<MyDataModel>) 
 -> UpdateScreen 
 {
     app_state.modify(|state| state.stopwatch_start = Instant::now());
@@ -98,7 +98,9 @@ fn do_something_async(app_data: Arc<Mutex<DataModel>>, _: Arc<()>) {
     app_data.modify(|state| state.is_thread_finished = true);
 }
 
-fn start_thread_on_btn_click(app_state: &mut AppState<MyDataModel>, _: WindowEvent) -> UpdateScreen {
+fn start_thread_on_btn_click(app_state: &mut AppState<MyDataModel>, _: WindowEvent<MyDataModel>) 
+-> UpdateScreen 
+{
      app_state.add_task(connect_to_db_async, &[]);
      UpdateScreen::Redraw
 }
@@ -126,7 +128,7 @@ thread-safe parts of your application, so you don't have to hand out references 
 only the thread-safe subpart:
 
 ```rust
-struct NotThreadSafeDataModel {
+struct AppData {
     unsafe_cache: SvgCache<NotThreadSafeDataModel>,
     safe_subpart: Arc<Mutex<ImageDataCache>>,
 }
@@ -141,7 +143,9 @@ fn load_images_async(image_cache: Arc<Mutex<ImageDataCache>>, _: Arc<()>) {
     image_cache.modify(|cache| cache.images_have_loaded = true);
 }
 
-fn start_thread_on_btn_click(app_state: &mut AppState<NotThreadSafeDataModel>, _: WindowEvent) -> UpdateScreen {
+fn start_thread_on_btn_click(app_state: &mut AppState<AppData>, _: WindowEvent<AppData>) 
+-> UpdateScreen
+{
      app_state.add_task_custom(load_images_async, &[]);
      UpdateScreen::DontRedraw
 }
