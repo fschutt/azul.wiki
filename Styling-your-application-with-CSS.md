@@ -8,19 +8,19 @@ the same way as on a regular web page, except if noted otherwise:
 - `color` (also as an non-standard alias: `font-color`)
 - `letter-spacing`
 - `border`
-- `padding`
-- `margin`
+- `padding`, `padding-top`, `padding-bottom`, `padding-left`, `padding-right`
+- `margin`, `margin-top`, `margin-bottom`, `margin-left`, `margin-right`
 - `background`                              [see #1]
 - `font-size`
 - `font-family`
-- `box-shadow`
+- `box-shadow`, `box-shadow-top`, `box-shadow-bottom`, `box-shadow-left`, `box-shadow-right` [see #2]
 - `line-height`
 - `position`: [`static` | `relative` | `absolute`]
 - `top`, `left`, `right`, `bottom` (only affects relative and absolute positioned items)
 - `width`, `min-width`, `max-width`
 - `height`, `min-height`, `max-height`
 - `overflow`, `overflow-x`, `overflow-y`
-- `text-align`                              [see #2]
+- `text-align`                              [see #3]
 - `flex-direction`
 - `flex-grow`
 - `flex-shrink` (parses, but currently has no effect)
@@ -38,7 +38,15 @@ Notes:
     but forgot to add the image), the following happens:
     - In debug mode, the app crashes with a descriptive error message
     - In release mode, the app doesn't display the image and logs the error
-2.  Justified text is not (yet) supported
+2.  `box-shadow-xxx` are non-standard extensions. They are used to clip a box-shadow to
+    only one border of a rectangle. The rule is:
+         - If `box-shadow` is specified, a regular box shadow is drawn
+         - If `box-shadow-top` and `box-shadow-bottom` are specified, the shadow appears on the
+           top and bottom of the rectangle. Same with a pair of `box-shadow-left` / `box-shadow-right`.
+         - It isn't possible to display a box shadow on 3 sides, only on one or two
+           opposite borders.
+         - If all 4 borders are specified, the value for `box-shadow-top` is taken.
+3.  Justified text is not (yet) supported
 
 ## Creating CSS stylesheets
 
