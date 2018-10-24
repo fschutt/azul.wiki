@@ -7,7 +7,7 @@ the same way as on a regular web page, except if noted otherwise:
 - `background-color`
 - `color` (also as an non-standard alias: `font-color`)
 - `letter-spacing`
-- `border`
+- `border`, `border-top`, `border-bottom`, `border-left`, `border-right`
 - `padding`, `padding-top`, `padding-bottom`, `padding-left`, `padding-right`
 - `margin`, `margin-top`, `margin-bottom`, `margin-left`, `margin-right`
 - `background`                              [see #1]
