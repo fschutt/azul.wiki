@@ -33,7 +33,7 @@ If you do not trust executing a remote script, download the script seperately, r
 then execute it. You can also find the installation instructions for Rust on the 
 [main website](https://www.rust-lang.org/en-US/install.html).
 
-## Installing system dependencies (Linux only)
+### System dependencies (Linux only)
 
 You currently need to install [cmake](https://cmake.org/download/) before you can use azul.
 CMake is used during the build process to compile servo-freetype and
@@ -46,8 +46,13 @@ Since azul uses the system-native fonts by default, you'll also need
 Your users will need to install `libfontconfig` and
 `libxcb-xkb1` installed (remember this for packaging rpm or deb packages).
 
+Lastly, if there is no OpenGL available, azul will fallback and try to find
+`libEGL.so`. Especially when testing inside of a VM, it is important to install
+`libgles2-mesa-dev` - note that the software will compile if this library
+isn't present, it just won't run without it.
+
 ```
-sudo apt install cmake libxcb-xkb-dev libfontconfig1-dev
+sudo apt install cmake libxcb-xkb-dev libfontconfig1-dev libgles2-mesa-dev
 ```
 
 Other dependencies are statically linked in all binaries, you don't need to
