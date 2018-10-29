@@ -48,12 +48,12 @@ to get just one text field working. Luckily, there is a way around this, however
 > who instantiates the component in his application) does not. If certain guidelines are met 
 > (described further below), any component can expose a perfectly safe interface that can't be misused.
 >
-> This document is only useful if you want to **creator** custom components, not if you just
+> This document is only useful if you want to **create** custom components, not if you just
 > want to **use** them.
 
 ## Writing a text input yourself
 
-For this example, we will write our own text input. Text input is the simplest way to explain 
+For this example, we'll write our own text input. Text input is the simplest way to explain 
 and show how two-way data binding works. All standard-library widgets (such as `Spreadsheet`
 and `Calendar`) are implemented in the same way, there isn't any special-casing for standard
 widgets - every "standard widget" is a custom component in itself (which is a part of what 
