@@ -83,14 +83,14 @@ impl<T: Layout> TextInput<T> {
     -> Self 
     {
         let ptr = StackCheckedPointer::new(full_data_model, state_to_bind).unwrap();
-        let callback_id = window.push_callback(ptr, DefaultCallback(Self::update_text_field));
+        let callback_id = window.add_callback(ptr, DefaultCallback(Self::update_text_field));
         Self { callback_id, marker: PhantomData }
     }
 
     pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
         let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
-        container_div.push_default_callback_id(On::KeyDown, self.callback_id);
-        container_div.push_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
+        container_div.add_default_callback_id(On::KeyDown, self.callback_id);
+        container_div.add_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
         container_div
     }
 
@@ -145,9 +145,9 @@ A few things to note:
   which we'll get into later on.
 - The function signatures for `update_text_field()` and `update_state()` are exactly the same, except for
   the first argument.
-- `push_default_callback_id()` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
+- `add_default_callback_id()` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
   a `KeyDown` event is emitted by the user.
-- `push_callback()` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
+- `add_callback()` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
   construction.
 - `TextInput` has a `PhantomData<T>` field, so that we can be sure that `Dom<T>`, `DefaultCallback<T>` 
   and so on all use the same type for `T`.
@@ -166,7 +166,7 @@ happen after the DOM construction is finished (because without a DOM, there woul
 
 The next problem is that we can push a pointer into the DOM, but we can't store references to two 
 different types within the Dom. You could wrap everything in a `Vec<Box<Any>>`, and then call something like
-`dom.push_callback(Box::new(text_input_state.clone()))` - but then we would need to store the 
+`dom.add_callback(Box::new(text_input_state.clone()))` - but then we would need to store the 
 `TextInputState` inside the `Dom` which we don't want. What we'd technically want is a 
 `Vec<Box<&Any>>`, but then the problem is: how do we get the type of `Box<&Any>` back to a 
 `Box<&mut TextInputState>`? And even if you could downcast a `Box<&Any>` to a `Box<&TextInputState>`, you'd 
@@ -278,7 +278,7 @@ impl<T: Layout> TextInput<T> {
     -> Self 
     {
         let callback_id = StackCheckedPointer::new(full_data_model, state_to_bind).and_then(|ptr| {
-            window.push_callback(ptr, DefaultCallback(Self::update_text_field))
+            window.add_callback(ptr, DefaultCallback(Self::update_text_field))
         });
         Self { callback_id, marker: PhantomData }
     }
@@ -286,9 +286,9 @@ impl<T: Layout> TextInput<T> {
     pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
         let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
         if let Some(callback_id) = self.callback_id {
-            container_div.push_default_callback_id(On::KeyDown, self.callback_id);
+            container_div.add_default_callback_id(On::KeyDown, self.callback_id);
         }
-        container_div.push_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
+        container_div.add_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
         container_div
     }
 }
@@ -304,7 +304,7 @@ which is now important. So, a user could have a `Vec<TextInputState>` and then c
 For this to work, you need to watch out for two things:
 
 - Only items that have any `Callback`s or `DefaultCallback`s attached to them get inserted into the list of
-  potential hit-testable items. Since we can't call `div.push_default_callback_id()`, because we have 
+  potential hit-testable items. Since we can't call `div.add_default_callback_id()`, because we have 
   no `DefaultCallbackId`, we need some other way of telling azul that it should hit-test this item.
 - The application programmer needs to attach a callback to the **direct parent** of the items. Since container
   divs are (excluding edge cases) always larger than their children, this means that if the parent div was hit,
@@ -314,7 +314,7 @@ So the creator of the `TextInput` needs to make the child div hit-testable:
 
 ```rust
     if let Some(callback_id) = self.callback_id {
-        container_div.push_default_callback_id(On::KeyDown, self.callback_id);
+        container_div.add_default_callback_id(On::KeyDown, self.callback_id);
     } else {
         container_div.make_hit_testable(On::KeyDown);
     }
