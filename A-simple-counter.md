@@ -8,7 +8,7 @@ As in the previous tutorial, we're going to start designing what the data model
 should look like. In our case it's going to be really simple:
 
 ```rust
-use azul::prelude::{*, widgets::{label::Label, button::Button}};
+use azul::{prelude::*, widgets::{label::Label, button::Button}};
 
 struct CounterApplication {
     counter: usize,
