@@ -44,7 +44,7 @@ The following code gives you a feel for what a minimal application in Azul looks
 ```rust
 extern crate azul;
 
-use azul::prelude::{*, widgets::{label::Label, button::Button}};
+use azul::prelude::*;
 
 struct MyDataModel { }
 
