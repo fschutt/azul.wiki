@@ -92,7 +92,7 @@ A static CSS property looks like this:
 
 ```css
 .my_class {
-    color: #eee;
+    width: 500px;
 }
 ```
 
@@ -100,28 +100,40 @@ A static CSS property looks like this:
 
 ```css
 .my_class {
-    color: [[ my_property_id | #eee ]];
+    width: [[ my_property_id | 500px ]];
 }
 ```
 The difference is that you can use the ID (in this case: `"my_property_id"` to
 change the style dynamically from Rust):
 
 ```rust
+use azul::prelude::{ParsedCssProperty, LayoutWidth};
+
 impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> { 
         Dom::new(NodeType::Div)
         .with_class("my_class")
-        .with_callback(On::MouseOver, Callback(change_the_color_to_grey)) 
+        .with_css_override("my_property_id", ParsedCssProperty::Width(LayoutWidth::px(700.0)))
     }
-}
-
-fn change_the_color_to_grey(app_state: &mut AppState<MyDataModel>, event: WindowEvent) -> UpdateScreen {
-    app_state.windows[event.window].css.set_dynamic_property("my_property_id", ("color", "grey")).unwrap();
-    UpdateScreen::Redraw
 }
 ```
 
-**Notice that we don't have to un-set the color again.** This is because dynamic
+This will "override" the CSS property to 700 px on the specific div. If the `.with_css_override`
+isn't present, the width would be 500px wide (every `DynamicCssProperty` need a "default" case).
+If you want to specify the default width to be automatically inferred from how much space there
+is left in the parent node, you can use `auto` like this:
+
+```css
+.my_class {
+    width: [[ my_property_id | auto ]];
+}
+```
+
+For example, this is useful if you want to have panels that expand an contract on clicking a button or
+if you want to drag content (so you need to overwrite `margin-top / margin-left to actually move the div)
+in the layout.
+
+Notice that we don't have to un-set the width again. This is because dynamic
 CSS properties only stay active for one frame, and need to be re-applied on each
 frame - this is a concious design choice to not make the visual style depend on a
 sequence of actions that have to be executed and thereby make the style more
