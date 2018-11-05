@@ -37,7 +37,8 @@ then execute it. You can also find the installation instructions for Rust on the
 
 You currently need to install [cmake](https://cmake.org/download/) before you can use azul.
 CMake is used during the build process to compile servo-freetype and
-harfbuzz-sys.
+harfbuzz-sys. Additionally (see [#42](https://github.com/maps4print/azul/issues/42)) 
+you will need `libexpat-dev` and `libfreetype6-dev` in order to compile `servo-freetype-sys`.
 
 For interfacing with the system clipboard, you also need `libxcb-xkb-dev`.
 Since azul uses the system-native fonts by default, you'll also need
@@ -52,8 +53,13 @@ Lastly, if there is no OpenGL available, azul will fallback and try to find
 isn't present, it just won't run without it.
 
 ```
-sudo apt install cmake libxcb-xkb-dev libfontconfig1-dev libgles2-mesa-dev
+sudo apt install \
+    cmake libxcb-xkb-dev libfontconfig1-dev libgles2-mesa-dev \
+    libfreetype6-dev libexpat-dev
 ```
+
+**Note for Arch Linux:** On Arch, the package for `libfontconfig1-dev`
+seems to be called `fontconfig`.
 
 Other dependencies are statically linked in all binaries, you don't need to
 worry about managing them.
