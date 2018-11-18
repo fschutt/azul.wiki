@@ -28,6 +28,15 @@ the same way as on a regular web page, except if noted otherwise:
 - `justify-content` (also as an non-standard alias: `align-main-axis`)
 - `align-items` (also as an non-standard alias: `align-cross-axis`)
 
+## Supported pseudo selectors
+
+- `:first`
+- `:nth-child(x)`
+- `:last` [WIP]
+- `:hover` [WIP]
+- `:active` [WIP]
+- `:focus` [WIP]
+
 Notes:
 
 1. `image()` takes an ID instead of a URL. Images and fonts are external resources
@@ -47,6 +56,7 @@ Notes:
            opposite borders.
          - If all 4 borders are specified, the value for `box-shadow-top` is taken.
 3.  Justified text is not (yet) supported
+4.  The pseudo selectors marked as [WIP] currently parse, but have no effect.
 
 ## Creating CSS stylesheets
 
@@ -164,23 +174,30 @@ The layout model follows closely to the CSS flexbox model (although many propert
 
 1. All measurements respect HiDPI screens and azul is fully HiDPI aware. Em values
    are measured as `1em = 16px`
-2. CSS rules are (within a block), parsed from top to bottom, ex:
+2. CSS key-value pairs are parsed from top to bottom, and get overwritten in 
+   that order, for example:
    ```css
    #my_div {
        background: image("Cat01");
        background: linear-gradient("105deg, red, blue");
    }
    ```
-   This will draw a linear gradient, not the image, since the `linear-gradient` rule
+   ... will draw a linear gradient, not the image, since the `linear-gradient` value
    overwrote the `image` rule.
-3. Maybe the most important thing, cascading is currently extremely buggy,
-   the best result is done if you do everything via classes / ids and not mix them:
+3. Spaces in CSS selectors are currently ignored, so
    ```css
-   /* Will work */
    .general .specific .very-specific { color: black; }
-   /* Won't work */
-   .general #specific .very-specific { color: black; }
    ```
+   ... is equal to:
+   ```css
+   .general#specific.very-specific { color: black; }
+   ```
+4. Attributes in CSS paths are not (and aren't planned to be) supported,
+   since this is a fundamental difference between how HTML and the `layout()` 
+   function work.
+5. `auto` as a value is only valid inside of dynamic CSS attributes, currently
+   values such as `auto` and `inherit` do not work as general values.
 
-The CSS parser currently only supports CSS 2.1, not CSS3 attributes. Animations
-are not done in CSS, but rather by using dynamic CSS properties (see above)
+Animations are planned to be implemented with `@keyframes`, but this is not yet supported yet.
+You can create preliminary "animations" by using the dynamic CSS properties, but be aware that
+every repaint with dynamic CSS Ids requires a full re-layout, which can be performance intensive.
