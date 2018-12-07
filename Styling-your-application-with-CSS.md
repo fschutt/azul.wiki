@@ -32,10 +32,13 @@ the same way as on a regular web page, except if noted otherwise:
 
 - `:first`
 - `:nth-child(x)`
-- `:last` [WIP]
+- `:last`
 - `:hover` [WIP]
 - `:active` [WIP]
 - `:focus` [WIP]
+
+You can limit the inheritance of properties either to direct children only (using `>`) or to all children
+(using ` `). I.e. `div#my_div.class` has a different effect than `div #my_div .class` or `div > #my_div > .class`.
 
 Notes:
 
@@ -184,15 +187,7 @@ The layout model follows closely to the CSS flexbox model (although many propert
    ```
    ... will draw a linear gradient, not the image, since the `linear-gradient` value
    overwrote the `image` rule.
-3. Spaces in CSS selectors are currently ignored, so
-   ```css
-   .general .specific .very-specific { color: black; }
-   ```
-   ... is equal to:
-   ```css
-   .general#specific.very-specific { color: black; }
-   ```
-4. Attributes in CSS paths are not (and aren't planned to be) supported,
+3. Attributes in CSS paths are not (and aren't planned to be) supported,
    since this is a fundamental difference between how HTML and the `layout()` 
    function work.
 5. `auto` as a value is only valid inside of dynamic CSS attributes, currently
