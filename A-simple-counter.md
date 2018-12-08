@@ -299,7 +299,7 @@ open a window and start the application:
 ```rust
 fn main() {
     let app = App::new(CounterApplication { counter: 0 }, AppConfig::default());
-    app.run(Window::new(WindowCreateOptions::default(), Css::native()).unwrap()).unwrap();
+    app.run(Window::new(WindowCreateOptions::default(), css::native()).unwrap()).unwrap();
 }
 ```
 This should result in a window with a label and a button that look similar to the picture
