@@ -70,6 +70,8 @@ updated.
 
 Azul has four modes on how the CSS is created:
 
+TODO: The following APIs are outdated since #70 (refactoring CSS parsing into external crate)!
+
 - `Css::new_from_str(&str)` - parses and creates a stylesheet directly
 - `Css::native()` - creates the styles from the default, OS-native styles
 - `Css::override_native(&str)` - same as `Css::new_from_str`, but applies the user-defined
