@@ -56,7 +56,7 @@ impl Layout for MyDataModel {
 
 fn main() {
     let app = App::new(MyDataModel { }, AppConfig::default());
-    let window = Window::new(WindowCreateOptions::default(), Css::native()).unwrap();
+    let window = Window::new(WindowCreateOptions::default(), css::native()).unwrap();
     app.run(window).unwrap();
 }
 ```
@@ -202,7 +202,7 @@ The `AppConfig` only stores things relevant to the azul framework, not your app 
 such as if logging should be enabled, etc.
 
 ```rust
-let window = Window::new(WindowCreateOptions::default(), Css::native()).unwrap();
+let window = Window::new(WindowCreateOptions::default(), css::native()).unwrap();
 ```
 
 In the WindowCreateOptions, you can set if the window should have decorations,
