@@ -113,8 +113,7 @@ impl TextInputState {
         window_event: WindowEvent<T>) 
     -> UpdateScreen 
     {
-        let keyboard_state = app_state.windows[event.window].get_keyboard_state();
-        if let Some(ch) = keyboard_state.current_char {
+        if let Some(ch) = app_state.windows[event.window].get_keyboard_state().current_char {
             self.text.push(ch);
             UpdateScreen::Redraw
         } else {
@@ -244,8 +243,9 @@ down the page.
 Now what Azul knows about the `*const ()` is that:
 
 1. The pointer is inside the boundaries of `T` to `T + size_of::<T>()` - as long as `T` is alive, 
-   the pointer points to valid memory. [Note: this is not valid for enums, only structs, see 
-   [#84](https://github.com/maps4print/azul/issues/84) for soundness problems].
+   the pointer points to valid memory. 
+   *Note: this is not valid for enums, only structs, see 
+   [#84](https://github.com/maps4print/azul/issues/84) for soundness problems.*
 2. If we have unique mutable access to `T`, we also have unique mutable access to the pointer (since 
    we checked that the pointer is a sub-part of the memory of `T`). Therefore, no aliasing occurs, 
    therefore no undefined behaviour or race conditions are possible.
@@ -309,9 +309,9 @@ For this to work, you need to watch out for two things:
 - Only items that have any `Callback`s or `DefaultCallback`s attached to them get inserted into the list of
   potential hit-testable items. Since we can't call `div.add_default_callback_id()`, because we have 
   no `DefaultCallbackId`, we need some other way of telling azul that it should hit-test this item.
-- The application programmer needs to attach a callback to the **direct parent** of the items. Since container
-  divs are (excluding edge cases) always larger than their children, this means that if the parent div was hit,
-  it is likely that at least one of the child divs was hit, too.
+- To solve the hit-testing situation, the application programmer needs to attach a callback to each one of
+  the `TextInputState`s in the `layout()` function (attaching at least one callback to a div makes it
+  hit-testable), then the callback can retrieve the index of the clicked `TextInput` by using `WindowEvent::get_index_in_parent()`.
 
 So the creator of the `TextInput` needs to make the child div hit-testable:
 
@@ -321,8 +321,8 @@ So the creator of the `TextInput` needs to make the child div hit-testable:
     }
 ```
 
-And the application programmer needs to remember that any heap-allocated `TextInputState`s need to be 
-hit-test seperately:
+And the application programmer needs to remember that any heap-allocated 
+`TextInputState`s need to be hit-test seperately:
 
 ```rust
 struct MyApp {
@@ -333,21 +333,30 @@ impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         // Tip: Dom<T> implements FromIterator - useful for lists and collections!
         my_text_inputs.iter().map(|text_input| {
+            // Note: The "wrapper div" around the text input now has a callback
+            // and all rendered text inputs now share the same callback,
+            // the .bind() method doesn't need to be called because it wouldn't 
+            // succeed anyway (since the TextInputs are on the heap)
             TextInput::new(info.window, &self.my_text_input_1, &self).dom()
+                .with_callback(On::TextInput, Callback(update_all_the_text_fields)))
         }).collect()
-        .with_callback(On::TextInput, Callback(update_all_the_text_fields)))
     }
 }
 
-// Calls the public `TextInputState::update_state` function if any child div was hit
+// Calls the public `TextInputState::update_state` function on the correct TextInput
 fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
-     if let Some((child_idx, _child_hash)) = event.get_first_hit_child(event.hit_dom_node, On::MouseDown) {
+     if let Some((child_idx, _parent_node_id)) = event.get_index_in_parent(event.hit_dom_node) {
          state.data.lock().unwrap().my_text_inputs[child_idx].update_state(state.without_data(), event)
      } else {
           UpdateScreen::DontRedraw
      }
 }
 ```
+
+Sidenote: Earlier versions of azul allowed you to make the parent hit-testable and the get the index of the
+child from a callback attached to the parent. This was impractical, because the child is hierarchically 
+inside of the parent, but often not visually (i.e. absolute positioned children that aren't "inside" of
+their parents area). This is why the callback has to be attached to all `TextInput`s instead of the parent container.
 
 Of course, you can wrap all of this in another (stack-allocated) component, i.e. `TextInputListComponent` and
 manage the delegation of callbacks inside the `TextInputListComponent::dom()` function, for example. This allows
