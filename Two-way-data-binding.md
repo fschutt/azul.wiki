@@ -14,14 +14,17 @@ struct DataModel {
 impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
         Dom::new(NodeType::Label(self.text_field_string))
-            .with_callback(On::KeyDown, Callback(update_text_field))
+            .with_callback(On::TextInput, Callback(update_text_field))
     }
 }
 
 fn update_text_field(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
-     let last_char = state.windows[event.window].get_keyboard_state().last_key;
-     state.modify(|state| state.text_field_string.push(last_char));
-     UpdateScreen::Redraw
+    if let Some(ch) = state.windows[event.window].get_keyboard_state().current_char {
+         state.modify(|state| state.text_field_string.push(ch));
+         UpdateScreen::Redraw
+    } else {
+         UpdateScreen::DontRedraw
+    }
 }
 ```
 
@@ -89,7 +92,7 @@ impl<T: Layout> TextInput<T> {
 
     pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
         let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
-        container_div.add_default_callback_id(On::KeyDown, self.callback_id);
+        container_div.add_default_callback_id(On::TextInput, self.callback_id);
         container_div.add_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
         container_div
     }
@@ -111,7 +114,7 @@ impl TextInputState {
     -> UpdateScreen 
     {
         let keyboard_state = app_state.windows[event.window].get_keyboard_state();
-        if let Some(ch) = keyboard_state.latest_virtual_keycode.and_then(|vk| virtual_key_code_to_char(vk)) {
+        if let Some(ch) = keyboard_state.current_char {
             self.text.push(ch);
             UpdateScreen::Redraw
         } else {
@@ -145,8 +148,7 @@ A few things to note:
   which we'll get into later on.
 - The function signatures for `update_text_field()` and `update_state()` are exactly the same, except for
   the first argument.
-- `add_default_callback_id()` has an `On::KeyDown` handler, meaning the `update_text_field` is only called when
-  a `KeyDown` event is emitted by the user.
+- `add_default_callback_id()` has an `On::TextInput` handler, meaning the `update_text_field` is only called when a `TextInput` event is emitted by the application user.
 - `add_callback()` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
   construction.
 - `TextInput` has a `PhantomData<T>` field, so that we can be sure that `Dom<T>`, `DefaultCallback<T>` 
@@ -242,7 +244,8 @@ down the page.
 Now what Azul knows about the `*const ()` is that:
 
 1. The pointer is inside the boundaries of `T` to `T + size_of::<T>()` - as long as `T` is alive, 
-   the pointer points to valid memory.
+   the pointer points to valid memory. [Note: this is not valid for enums, only structs, see 
+   [#84](https://github.com/maps4print/azul/issues/84) for soundness problems].
 2. If we have unique mutable access to `T`, we also have unique mutable access to the pointer (since 
    we checked that the pointer is a sub-part of the memory of `T`). Therefore, no aliasing occurs, 
    therefore no undefined behaviour or race conditions are possible.
@@ -286,7 +289,7 @@ impl<T: Layout> TextInput<T> {
     pub fn dom(self, state_to_render: &TextInputState) -> Dom<T> {
         let mut container_div = Dom::new(NodeType::Div).with_class("text-input-container");
         if let Some(callback_id) = self.callback_id {
-            container_div.add_default_callback_id(On::KeyDown, self.callback_id);
+            container_div.add_default_callback_id(On::TextInput, self.callback_id);
         }
         container_div.add_child(Dom::new(NodeType::Label(state_to_render.text.clone()));
         container_div
@@ -314,9 +317,7 @@ So the creator of the `TextInput` needs to make the child div hit-testable:
 
 ```rust
     if let Some(callback_id) = self.callback_id {
-        container_div.add_default_callback_id(On::KeyDown, self.callback_id);
-    } else {
-        container_div.make_hit_testable(On::KeyDown);
+        container_div.add_default_callback_id(On::TextInput, self.callback_id);
     }
 ```
 
@@ -334,7 +335,7 @@ impl Layout for DataModel {
         my_text_inputs.iter().map(|text_input| {
             TextInput::new(info.window, &self.my_text_input_1, &self).dom()
         }).collect()
-        .with_callback(On::KeyDown, Callback(update_all_the_text_fields)))
+        .with_callback(On::TextInput, Callback(update_all_the_text_fields)))
     }
 }
 
