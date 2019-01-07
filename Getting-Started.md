@@ -78,7 +78,7 @@ struct MyDataModel { }
 This is where you store everything for your application. Yes, everything:
 all database connections, all email content, passwords, user names, you name it. 
 Of course, you can make sub-structs for all these details, but the `MyDataModel` 
-is essentially one big object which all callbacks may have access too (we get 
+is essentially one big object which all callbacks may have access to (we get 
 into best practices with these later). In the end, your data model will probably 
 look something like this:
 
