@@ -122,13 +122,13 @@ The difference is that you can use the ID (in this case: `"my_property_id"` to
 change the style dynamically from Rust):
 
 ```rust
-use azul::prelude::{ParsedCssProperty, LayoutWidth};
+use azul::prelude::{CssProperty, LayoutWidth};
 
 impl Layout for DataModel {
     fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> { 
         Dom::new(NodeType::Div)
         .with_class("my_class")
-        .with_css_override("my_property_id", ParsedCssProperty::Width(LayoutWidth::px(700.0)))
+        .with_css_override("my_property_id", CssProperty::Width(LayoutWidth::px(700.0)))
     }
 }
 ```
