@@ -25,7 +25,7 @@ based on the `state.stopwatch_start`:
 ```rust
 fn timer_daemon(state: &mut MyDataModel, _app_resources: &mut AppResources) -> (UpdateScreen, TerminateDaemon) {
     state.stopwatch_time = Instant::now() - state.stopwatch_start;
-    (UpdateScreen::Redraw, TerminateDaemon::Continue)
+    (Redraw, TerminateDaemon::Continue)
 }
 ```
 
@@ -40,7 +40,7 @@ fn on_start_timer_btn_clicked(app_state: &mut AppState<MyDataModel>, _: WindowEv
     let daemon = Daemon::unique(DaemonCallback(timer_daemon))
                      .with_timeout(Duration::from_secs(5));
     app_state.add_daemon(daemon);
-    UpdateScreen::Redraw
+    Redraw
 }
 ```
 
@@ -102,7 +102,7 @@ fn start_thread_on_btn_click(app_state: &mut AppState<MyDataModel>, _: WindowEve
 -> UpdateScreen 
 {
      app_state.add_task(connect_to_db_async, &[]);
-     UpdateScreen::Redraw
+     Redraw
 }
 ```
 
@@ -147,7 +147,7 @@ fn start_thread_on_btn_click(app_state: &mut AppState<AppData>, _: WindowEvent<A
 -> UpdateScreen
 {
      app_state.add_task_custom(load_images_async, &[]);
-     UpdateScreen::DontRedraw
+     DontRedraw
 }
 ```
 
