@@ -227,14 +227,25 @@ that you can only do on the main thread, and other things that you can offload t
 This distinction led to the current design of handing an `&mut AppState<T>` to the callbacks,
 not only a `&mut T`.
 
-The callback returns an `UpdateScreen` enum. This serves as a performance optimization - 
-if the returned value of all callbacks is set to `UpdateScreen::DontRedraw`, then azul
-doesn't need to redraw the screen. Azul will automatically redraw the entire screen on
-events such as window resizing. Redrawing the screen involves calling the `.layout()`
-function again, so a general rule is that if your callback changes the visual contents
-of the screen, it should return `UpdateScreen::Redraw`. Azul doesn't redraw the screen
-more than necessary, so you shouldn't need to worry about potential performance concerns - 
-redrawing the screen only takes only 1 - 4 ms.
+The callback should return an `UpdateScreen` "enum" - `UpdateScreen` is currently a 
+typedef for `Option<()>`, not an enum. This is because currently Rust doesn't allow custom
+implementations for `?` operators (with the exception of Option and Result). In practice however, 
+programming callbacks with out the `?` operator is very painful. Usually, if a callback
+fails, you don't want the application to panic, you'd just want it to "do nothing".
+Because `UpdateScreen` is just a type definition for `Option<()>`, you can use the `?` operator
+without any problems. In the future, this might be reverted back to an enum if Rust implements custom try operators
+(at which point the code will switch back to `UpdateScreen::Redraw` and `UpdateScreen::DontRedraw` again). 
+The constants `Redraw` and `DontRedraw` (imported from the `use prelude::*;`) simply represent
+`None` and `Some(())` respectively.
+
+`UpdateScreen` serves as a performance optimization - if the returned value of all 
+callbacks is set to `DontRedraw`, then azul doesn't need to redraw the screen at all. 
+Azul will automatically redraw the entire screen on events such as window resizing. 
+Redrawing the screen involves calling the `.layout()` function again, so a general 
+rule of thumb is that your callback should only return `Redraw` if it actually changes the 
+visual contents of the screen. Azul doesn't redraw the screen more than necessary, 
+so you shouldn't need to worry about potential performance concerns - re-layouting and 
+redrawing the screen only takes only 1 - 4 ms (linear to your apps UI complexity).
 
 Right now, a callback needs to be wrapped in a `Callback` tuple-struct, because Rust 
 has a few problems with copying and cloning generic function pointers. Additionally,
@@ -245,7 +256,7 @@ But let's look at our callback for the counter application:
 ```rust
 fn update_counter(app_state: &mut AppState<CounterApplication>, _event: WindowEvent<CounterApplication>) -> UpdateScreen {
     app_state.data.modify(|state| state.counter += 1);
-    UpdateScreen::Redraw
+    Redraw
 }
 ```
 
