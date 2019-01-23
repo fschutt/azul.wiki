@@ -19,12 +19,9 @@ impl Layout for DataModel {
 }
 
 fn update_text_field(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
-    if let Some(ch) = state.windows[event.window].get_keyboard_state().current_char {
-         state.modify(|state| state.text_field_string.push(ch));
-         UpdateScreen::Redraw
-    } else {
-         UpdateScreen::DontRedraw
-    }
+    let ch = state.windows[event.window].get_keyboard_state().current_char?;
+    state.modify(|state| state.text_field_string.push(ch));
+    Redraw
 }
 ```
 
@@ -113,12 +110,9 @@ impl TextInputState {
         window_event: WindowEvent<T>) 
     -> UpdateScreen 
     {
-        if let Some(ch) = app_state.windows[event.window].get_keyboard_state().current_char {
-            self.text.push(ch);
-            UpdateScreen::Redraw
-        } else {
-            UpdateScreen::DontRedraw
-        }
+        let ch = app_state.windows[event.window].get_keyboard_state().current_char?;
+        self.text.push(ch);
+        Redraw
     }
 }
 ```
@@ -345,11 +339,8 @@ impl Layout for DataModel {
 
 // Calls the public `TextInputState::update_state` function on the correct TextInput
 fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
-     if let Some((child_idx, _parent_node_id)) = event.get_index_in_parent(event.hit_dom_node) {
-         state.data.lock().unwrap().my_text_inputs[child_idx].update_state(state.without_data(), event)
-     } else {
-          UpdateScreen::DontRedraw
-     }
+     let (child_idx, _parent_node_id) = event.get_index_in_parent(event.hit_dom_node)?;
+     state.data.lock().ok()?.my_text_inputs[child_idx].update_state(state.without_data(), event)
 }
 ```
 
