@@ -12,13 +12,13 @@ struct DataModel {
 }
 
 impl Layout for DataModel {
-    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         Dom::new(NodeType::Label(self.text_field_string))
             .with_callback(On::TextInput, Callback(update_text_field))
     }
 }
 
-fn update_text_field(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
+fn update_text_field(state: &mut AppState<DataModel>, event: CallbackInfo<DataModel>) -> UpdateScreen {
     let ch = state.windows[event.window].get_keyboard_state().current_char?;
     state.modify(|state| state.text_field_string.push(ch));
     Redraw
@@ -97,7 +97,7 @@ impl<T: Layout> TextInput<T> {
     fn update_text_field(
         data: &StackCheckedPointer<T>, 
         app_state_no_data: AppStateNoData<T>, 
-        window_event: WindowEvent<T>
+        window_event: CallbackInfo<T>
     ) -> UpdateScreen {
         unsafe { data.invoke_mut(TextInputState::update_state, app_state_no_data, window_event) }
     }
@@ -107,7 +107,7 @@ impl TextInputState {
     pub fn update_state<T: Layout>(
         &mut self, 
         app_state: AppStateNoData<T>, 
-        window_event: WindowEvent<T>) 
+        window_event: CallbackInfo<T>) 
     -> UpdateScreen 
     {
         let ch = app_state.windows[event.window].get_keyboard_state().current_char?;
@@ -126,7 +126,7 @@ struct MyAppData {
 }
 
 impl Layout for MyAppData {
-    fn layout(&self, info: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, info: LayoutInfo<Self>) -> Dom<Self> {
         TextInput::new(info.window, &self.my_text_input_1, &self).dom(&self.text_input)
     }
 }
@@ -142,7 +142,7 @@ A few things to note:
 - The function signatures for `update_text_field()` and `update_state()` are exactly the same, except for
   the first argument.
 - `add_default_callback_id()` has an `On::TextInput` handler, meaning the `update_text_field` is only called when a `TextInput` event is emitted by the application user.
-- `add_callback()` requires a `FakeWindow` which the user can get from the `WindowInfo<T>` during the DOM 
+- `add_callback()` requires a `FakeWindow` which the user can get from the `LayoutInfo<T>` during the DOM 
   construction.
 - `TextInput` has a `PhantomData<T>` field, so that we can be sure that `Dom<T>`, `DefaultCallback<T>` 
   and so on all use the same type for `T`.
@@ -305,7 +305,7 @@ For this to work, you need to watch out for two things:
   no `DefaultCallbackId`, we need some other way of telling azul that it should hit-test this item.
 - To solve the hit-testing situation, the application programmer needs to attach a callback to each one of
   the `TextInputState`s in the `layout()` function (attaching at least one callback to a div makes it
-  hit-testable), then the callback can retrieve the index of the clicked `TextInput` by using `WindowEvent::get_index_in_parent()`.
+  hit-testable), then the callback can retrieve the index of the clicked `TextInput` by using `CallbackInfo::get_index_in_parent()`.
 
 So the creator of the `TextInput` needs to make the child div hit-testable:
 
@@ -324,7 +324,7 @@ struct MyApp {
 }
 
 impl Layout for DataModel {
-    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         // Tip: Dom<T> implements FromIterator - useful for lists and collections!
         my_text_inputs.iter().map(|text_input| {
             // Note: The "wrapper div" around the text input now has a callback
@@ -338,7 +338,7 @@ impl Layout for DataModel {
 }
 
 // Calls the public `TextInputState::update_state` function on the correct TextInput
-fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: WindowEvent<DataModel>) -> UpdateScreen {
+fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: CallbackInfo<DataModel>) -> UpdateScreen {
      let (child_idx, _parent_node_id) = event.get_index_in_parent(event.hit_dom_node)?;
      state.data.lock().ok()?.my_text_inputs[child_idx].update_state(state.without_data(), event)
 }
