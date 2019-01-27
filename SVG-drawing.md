@@ -27,7 +27,7 @@ impl Layout for Model {
     }
 }
 
-fn load_svg(app_state: &mut AppState<MyAppData>, _: CallbackInfo<MyAppData>) -> UpdateScreen {
+fn load_svg(app_state: &mut AppState<MyAppData>, _: &mut CallbackInfo<MyAppData>) -> UpdateScreen {
     let mut svg_cache = SvgCache::empty();
     let svg_layers = svg_cache.add_svg(TEST_SVG).unwrap();
     app_state.data.modify(|data| data.svg = Some((svg_cache, svg_layers)));
