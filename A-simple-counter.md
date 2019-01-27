@@ -202,12 +202,11 @@ because that would require the label to know about the text input field,
 thereby coupling them together.
 
 A callback function has to have a certain signature (the arguments it takes):
-It takes a mutable reference to the `AppState<T>` and a `CallbackInfo<T>` (which 
-is not a traditional event like `MouseOver` or something like that, more on
-that design choice later).
+It takes a mutable reference to the `AppState<T>` and a mutable reference to a
+`CallbackInfo<T>`.
 
 ```rust
-fn my_callback(state: &mut AppState<T>, event: CallbackInfo<T>) -> UpdateScreen { /**/ }
+fn my_callback(state: &mut AppState<T>, event: &mut CallbackInfo<T>) -> UpdateScreen { /**/ }
 ```
 
 The first thing you've probably noticed is that we don't have a `&mut CounterApplication`,
@@ -254,7 +253,7 @@ it enhances readability of the code, so it's likely to be kept in the framework 
 But let's look at our callback for the counter application:
 
 ```rust
-fn update_counter(app_state: &mut AppState<CounterApplication>, _event: CallbackInfo<CounterApplication>) -> UpdateScreen {
+fn update_counter(app_state: &mut AppState<CounterApplication>, _info: &mut CallbackInfo<CounterApplication>) -> UpdateScreen {
     app_state.data.modify(|state| state.counter += 1);
     Redraw
 }
@@ -279,12 +278,12 @@ actually modified. However, you shouldn't use `.modify()` too often, since that
 can degrade performance by having too many `.lock()` and `.unlock()` cycles.
 
 A last thing to note is that we seemingly don't make use of the `CallbackInfo` - so
-how can we know that the function is only called on a `.click()` event? We can't.
-The callback itself has no knowledge about what event called it, it just knows that
-it was called. This is a deliberate design choice - you should not design your
-callbacks to react only to certain events. This means that you can swap out the 
-`On::Click` for an `On::Hover` in the layout function to make your counter go up when
-you move the mouse over it for example.
+how would you know that the function is only called on a `.click()` event? Well, you 
+can't know what event called the function - the callback itself has no knowledge 
+about what event called it, it just knows that it was called. This is a deliberate 
+design choice - you should not design your callbacks to react only to certain events. 
+This means that you can swap out the `On::Click` for an `On::Hover` in the layout 
+function to make your counter go up when you move the mouse over it for example.
 
 Before azul invokes any callbacks, it updates the current window state, such as 
 what keys are currently pressed (in this frame), where the mouse is, how large 
@@ -337,7 +336,7 @@ only changes a certain field and doesn't have access to other fields:
 #[test]
 fn test_it_should_increment_the_button() {
     let mut app_state = AppState::new(CounterApplication { counter: 0 });
-    my_button_click_handler(&mut app_state, CallbackInfo::default());
+    my_button_click_handler(&mut app_state, &mut CallbackInfo::default());
     let expected_model = CounterApplication { counter: 1 };
     assert_eq!(app_state.data.lock().unwrap(), expected_model);
 }
@@ -353,7 +352,7 @@ Plus, you need to initialize the data model anyways in the `main()` function.
 ```rust
 let mut initial_state = AppState::new(CounterApplication { counter: 0, .. Default::default() });
 let expected_state = CounterApplication { counter: 1, .. Default::default() };
-my_button_click_handler(&mut initial_state, CallbackInfo::default());
+my_button_click_handler(&mut initial_state, &mut CallbackInfo::default());
 assert_eq!(app_state.data.lock().unwrap(), expected_state);
 ```
 -->
