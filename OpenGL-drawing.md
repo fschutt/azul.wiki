@@ -17,12 +17,12 @@ the texture in the future (after the layout step).
 The definition of a `GlTextureCallback` is the following:
 
 ```rust
-pub struct GlTextureCallback<T: Layout>(pub fn(&StackCheckedPointer<T>, WindowInfo<T>, HidpiAdjustedBounds) -> Option<Texture>);
+pub struct GlTextureCallback<T: Layout>(pub fn(&StackCheckedPointer<T>, LayoutInfo<T>, HidpiAdjustedBounds) -> Option<Texture>);
 ```
 
 The `HidpiAdjustedBounds` contains the `width, height` of the desired texture as well as HiDPI information 
 that you might need to scale the content of your texture correctly. If the callback returns `None`, the 
-result is simply a white square. The `WindowInfo` allows you to create an OpenGL texture like this:
+result is simply a white square. The `LayoutInfo` allows you to create an OpenGL texture like this:
 
 ```rust
 let mut texture = window_info.window.create_texture(
@@ -53,7 +53,7 @@ Here is a simple, full example:
 
 ```rust
 impl Layout for OpenGlAppState {
-    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo) -> Dom<Self> {
         // See below for the meaning of StackCheckedPointer::new(self)
         Dom::new(NodeType::GlTexture(GlTextureCallback(render_my_texture), StackCheckedPointer::new(self)))
     }
@@ -61,7 +61,7 @@ impl Layout for OpenGlAppState {
 
 fn render_my_texture(
     state: &StackCheckedPointer<OpenGlAppState>, 
-    info: WindowInfo<OpenGlAppState>, 
+    info: LayoutInfo<OpenGlAppState>, 
     hi_dpi_bounds: HidpiAdjustedBounds) 
 -> Option<Texture> 
 {
@@ -130,7 +130,7 @@ impl CubeRenderer {
     // `CubeRenderer` renders itself.
     fn render<T: Layout>(
         state: &StackCheckedPointer<T>, 
-        info: WindowInfo<T>, 
+        info: LayoutInfo<T>, 
         bounds: HidpiAdjustedBounds) 
     {
         // Important: The type of the StackCheckedPointer has been erased
@@ -142,7 +142,7 @@ impl CubeRenderer {
         // as the render() function, but with a `&mut CubeControl` instead of a `&StackCheckedPointer<T>`.
         // You do not have to worry about aliasing the pointer or race conditions, that is what the 
         // StackCheckedPointer takes care of.
-        fn render_inner(component_state: &mut CubeControl, info: WindowInfo<T>, bounds: HidpiAdjustedBounds) -> Texture {
+        fn render_inner(component_state: &mut CubeControl, info: LayoutInfo<T>, bounds: HidpiAdjustedBounds) -> Texture {
              let texture = info.window.create_texture(width as u32, height as u32);
              // render_cube_to_surface (not included in this example for brevity) takes the texture
              // **and the current state of the component** and draws the cube on the surface according to the state
@@ -168,7 +168,7 @@ struct DataModel {
 }
 
 impl Layout for DataModel {
-    fn layout(&self, _info: WindowInfo) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         CubeRenderer::default().dom(&self.cube_control)
     }
 }
