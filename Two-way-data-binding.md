@@ -18,7 +18,7 @@ impl Layout for DataModel {
     }
 }
 
-fn update_text_field(state: &mut AppState<DataModel>, event: CallbackInfo<DataModel>) -> UpdateScreen {
+fn update_text_field(state: &mut AppState<DataModel>, event: &mut CallbackInfo<DataModel>) -> UpdateScreen {
     let ch = state.windows[event.window].get_keyboard_state().current_char?;
     state.modify(|state| state.text_field_string.push(ch));
     Redraw
@@ -97,7 +97,7 @@ impl<T: Layout> TextInput<T> {
     fn update_text_field(
         data: &StackCheckedPointer<T>, 
         app_state_no_data: AppStateNoData<T>, 
-        window_event: CallbackInfo<T>
+        window_event: &mut CallbackInfo<T>
     ) -> UpdateScreen {
         unsafe { data.invoke_mut(TextInputState::update_state, app_state_no_data, window_event) }
     }
@@ -107,7 +107,7 @@ impl TextInputState {
     pub fn update_state<T: Layout>(
         &mut self, 
         app_state: AppStateNoData<T>, 
-        window_event: CallbackInfo<T>) 
+        window_event: &mut CallbackInfo<T>) 
     -> UpdateScreen 
     {
         let ch = app_state.windows[event.window].get_keyboard_state().current_char?;
@@ -338,7 +338,7 @@ impl Layout for DataModel {
 }
 
 // Calls the public `TextInputState::update_state` function on the correct TextInput
-fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: CallbackInfo<DataModel>) -> UpdateScreen {
+fn update_all_the_text_fields(state: &mut AppState<DataModel>, event: &mut CallbackInfo<DataModel>) -> UpdateScreen {
      let (child_idx, _parent_node_id) = event.get_index_in_parent(event.hit_dom_node)?;
      state.data.lock().ok()?.my_text_inputs[child_idx].update_state(state.without_data(), event)
 }
