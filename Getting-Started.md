@@ -49,7 +49,7 @@ use azul::prelude::*;
 struct MyDataModel { }
 
 impl Layout for MyDataModel {
-    fn layout(&self, _: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, _: LayoutInfo<Self>) -> Dom<Self> {
         Dom::new(NodeType::Div)
     }
 }
@@ -112,7 +112,7 @@ The `Layout` trait is the most important trait to understand. It is defined as:
 
 ```rust
 pub trait Layout {
-    fn layout(&self, window_info: WindowInfo<Self>) -> Dom<Self> where Self: Sized;
+    fn layout(&self, window_info: LayoutInfo<Self>) -> Dom<Self> where Self: Sized;
 }
 ```
 
@@ -120,7 +120,7 @@ The layout function has to return a `Dom<T>` where the `T` is the class you are
 implementing the trait for, i.e. `Dom<MyDataModel>`. Azul uses this information to
 later call functions and hand them a mutable reference to that `T`.
 
-The `WindowInfo<Self>` is necessary so you can return different UIs for different windows,
+The `LayoutInfo<Self>` is necessary so you can return different UIs for different windows,
 as well as access the context of the window (for drawing OpenGL) and immutably access
 resources such as fonts and images, etc. - more on that later. You can share your data
 model between windows, since the data model isn't bound to any window, information in 
