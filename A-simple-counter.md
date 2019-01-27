@@ -30,7 +30,7 @@ Rust / XML.
 
 ```rust
 impl Layout for CounterApplication {
-    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
             .with_callback(On::MouseUp, Callback(update_counter));
@@ -146,7 +146,7 @@ struct CounterApplication {
 }
 
 impl Layout for CounterApplication {
-    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
             .with_callback(On::MouseUp, Callback(update_counter));
@@ -202,12 +202,12 @@ because that would require the label to know about the text input field,
 thereby coupling them together.
 
 A callback function has to have a certain signature (the arguments it takes):
-It takes a mutable reference to the `AppState<T>` and a `WindowEvent<T>` (which 
+It takes a mutable reference to the `AppState<T>` and a `CallbackInfo<T>` (which 
 is not a traditional event like `MouseOver` or something like that, more on
 that design choice later).
 
 ```rust
-fn my_callback(state: &mut AppState<T>, event: WindowEvent<T>) -> UpdateScreen { /**/ }
+fn my_callback(state: &mut AppState<T>, event: CallbackInfo<T>) -> UpdateScreen { /**/ }
 ```
 
 The first thing you've probably noticed is that we don't have a `&mut CounterApplication`,
@@ -254,7 +254,7 @@ it enhances readability of the code, so it's likely to be kept in the framework 
 But let's look at our callback for the counter application:
 
 ```rust
-fn update_counter(app_state: &mut AppState<CounterApplication>, _event: WindowEvent<CounterApplication>) -> UpdateScreen {
+fn update_counter(app_state: &mut AppState<CounterApplication>, _event: CallbackInfo<CounterApplication>) -> UpdateScreen {
     app_state.data.modify(|state| state.counter += 1);
     Redraw
 }
@@ -278,7 +278,7 @@ is that this makes your codebase easy to grep for points where the data model is
 actually modified. However, you shouldn't use `.modify()` too often, since that
 can degrade performance by having too many `.lock()` and `.unlock()` cycles.
 
-A last thing to note is that we seemingly don't make use of the `WindowEvent` - so
+A last thing to note is that we seemingly don't make use of the `CallbackInfo` - so
 how can we know that the function is only called on a `.click()` event? We can't.
 The callback itself has no knowledge about what event called it, it just knows that
 it was called. This is a deliberate design choice - you should not design your
@@ -337,7 +337,7 @@ only changes a certain field and doesn't have access to other fields:
 #[test]
 fn test_it_should_increment_the_button() {
     let mut app_state = AppState::new(CounterApplication { counter: 0 });
-    my_button_click_handler(&mut app_state, WindowEvent::default());
+    my_button_click_handler(&mut app_state, CallbackInfo::default());
     let expected_model = CounterApplication { counter: 1 };
     assert_eq!(app_state.data.lock().unwrap(), expected_model);
 }
@@ -353,7 +353,7 @@ Plus, you need to initialize the data model anyways in the `main()` function.
 ```rust
 let mut initial_state = AppState::new(CounterApplication { counter: 0, .. Default::default() });
 let expected_state = CounterApplication { counter: 1, .. Default::default() };
-my_button_click_handler(&mut initial_state, WindowEvent::default());
+my_button_click_handler(&mut initial_state, CallbackInfo::default());
 assert_eq!(app_state.data.lock().unwrap(), expected_state);
 ```
 -->
