@@ -17,7 +17,7 @@ the SVG parser:
 const TEST_SVG: &str = include_str!("tiger.svg");
 
 impl Layout for Model {
-    fn layout() {
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         if let Some((svg_cache, svg_layers)) = self.svg {
             Svg::with_layers(svg_layers).dom(&info.window, &svg_cache)
         } else {
@@ -27,7 +27,7 @@ impl Layout for Model {
     }
 }
 
-fn load_svg(app_state: &mut AppState<MyAppData>, _: WindowEvent<MyAppData>) -> UpdateScreen {
+fn load_svg(app_state: &mut AppState<MyAppData>, _: CallbackInfo<MyAppData>) -> UpdateScreen {
     let mut svg_cache = SvgCache::empty();
     let svg_layers = svg_cache.add_svg(TEST_SVG).unwrap();
     app_state.data.modify(|data| data.svg = Some((svg_cache, svg_layers)));
