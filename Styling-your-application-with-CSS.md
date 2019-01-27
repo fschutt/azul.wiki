@@ -125,7 +125,7 @@ change the style dynamically from Rust):
 use azul::prelude::{CssProperty, LayoutWidth};
 
 impl Layout for DataModel {
-    fn layout(&self, _info: WindowInfo<Self>) -> Dom<Self> { 
+    fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> { 
         Dom::new(NodeType::Div)
         .with_class("my_class")
         .with_css_override("my_property_id", CssProperty::Width(LayoutWidth::px(700.0)))
