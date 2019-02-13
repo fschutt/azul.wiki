@@ -138,8 +138,7 @@ with the `Dom`. For now, let's see how we can make our UI actually do something.
 To recap, here's what our app looks like right now:
 
 ```rust
-use azul::prelude::*;
-use azul::widgets::*;
+use azul::{prelude::*, widgets::{label::Label, button::Button}};
 
 struct CounterApplication {
     counter: usize,
