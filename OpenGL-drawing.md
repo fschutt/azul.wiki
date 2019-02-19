@@ -193,8 +193,8 @@ component as shown above, for type safety reasons.
 
 ## Raw OpenGL
 
-For ease of use, azul exposes primitives of the `glutin` library, which provide functions, such as 
-for example `.clear_color()` - usually it's easier to work with that than with raw OpenGL - glutin 
+For ease of use, azul exposes primitives of the `glium` library, which provide functions, such as 
+for example `.clear_color()` - usually it's easier to work with that than with raw OpenGL - glium 
 provides primitives for GLSL shader compilation and linking.
 
 Right now OpenGL is the only supported backend and that will probably stay this way in the future - 
