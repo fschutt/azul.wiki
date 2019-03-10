@@ -23,7 +23,7 @@ features = ["svg", "svg_parsing"]
 
 You only need to enable the `svg_parsing` feature if you want to parse SVG files.
 For building the documentation, you'll likely want to run `cargo doc --all-features`.
-You can import the SVG module using `use azul::widgets::svg::*;` - which will 
+You can import the SVG module using `use azul::widgets::svg::*;`.
 
 ## Getting started
 
@@ -33,6 +33,9 @@ The SVG component currently uses  the `resvg` parser, `usvg` simplification and 
 the SVG parser:
 
 ```rust
+use azul::prelude::*;
+use azul::widgets::svg::*;
+
 const TEST_SVG: &str = include_str!("tiger.svg");
 
 impl Layout for Model {
