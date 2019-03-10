@@ -8,6 +8,25 @@ way, the SVG drawing component could even be implemented in an external crate, i
 you really wanted to. This mechanism also allows for completely custom drawing
 (let's say: a game, a 3D viewer, etc.) to be drawn.
 
+## Necessary features
+
+SVG rendering has a number of dependencies that are not enabled by default, to save
+on compile time in the simple case (i.e. by default the SVG module is disabled, so
+that a Hello-World crate you don't need to compile them):
+
+```toml
+[dependencies.azul]
+git = "https://github.com/maps4print/azul"
+rev = "..."
+features = ["svg", "svg_parsing"]
+```
+
+You only need to enable the `svg_parsing` feature if you want to parse SVG files.
+For building the documentation, you'll likely want to run `cargo doc --all-features`.
+You can import the SVG module using `use azul::widgets::svg::*;` - which will 
+
+## Getting started
+
 The SVG component currently uses  the `resvg` parser, `usvg` simplification and the
 `lyon` triangulation libraries). Of course you can also add custom shapes
 (bezier curves, circles, lines, whatever) programmatically, without going through
