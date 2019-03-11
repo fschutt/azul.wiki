@@ -11,8 +11,8 @@ you really wanted to. This mechanism also allows for completely custom drawing
 ## Necessary features
 
 SVG rendering has a number of dependencies that are not enabled by default, to save
-on compile time in the simple case (i.e. by default the SVG module is disabled, so
-that a Hello-World crate you don't need to compile them):
+on compile time in simple cases (i.e. by default the SVG module is disabled, so
+that a Hello-World doesn't need to compile those unnecessary dependencies):
 
 ```toml
 [dependencies.azul]
