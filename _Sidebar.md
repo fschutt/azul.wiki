@@ -6,7 +6,7 @@
 - [Two-way data binding](https://github.com/maps4print/azul/wiki/Two-way-data-binding)
 - [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
 - [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
-- [Timers, daemons, tasks and async IO](https://github.com/maps4print/azul/wiki/Timers,-daemons,-tasks-and-async-IO)
+- [Timer, Threads and Tasks: offloading callbacks to separate threads](https://github.com/maps4print/azul/wiki/Timer,-Threads-and-Tasks:-offloading-callbacks-to-separate-threads)
 - [Unit testing](https://github.com/maps4print/azul/wiki/Unit-testing)
 <!--
 - Querying DOM information in callbacks
