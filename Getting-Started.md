@@ -55,7 +55,7 @@ impl Layout for MyDataModel {
 }
 
 fn main() {
-    let mut app = App::new(DataModel { }, AppConfig::default()).unwrap();
+    let mut app = App::new(MyDataModel { }, AppConfig::default()).unwrap();
     let window = app.create_window(WindowCreateOptions::default(), css::native()).unwrap();
     app.run(window).unwrap();
 }
