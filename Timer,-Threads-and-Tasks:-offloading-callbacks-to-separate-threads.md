@@ -130,7 +130,8 @@ fn do_something_async(app_data: Arc<Mutex<DataModel>>, _: DropCheck) {
 fn start_thread_on_btn_click(app_state: &mut AppState<MyDataModel>, _: &mut CallbackInfo<MyDataModel>) 
 -> UpdateScreen 
 {
-     app_state.add_task(connect_to_db_async, &[]);
+     // data.clone() only clones the Arc, not a deep copy
+     app_state.add_task(Task::new(self.data.clone(), connect_to_db_async));
      Redraw
 }
 ```
