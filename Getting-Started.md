@@ -50,13 +50,13 @@ struct MyDataModel { }
 
 impl Layout for MyDataModel {
     fn layout(&self, _: LayoutInfo<Self>) -> Dom<Self> {
-        Dom::new(NodeType::Div)
+        Dom::div()
     }
 }
 
 fn main() {
-    let app = App::new(MyDataModel { }, AppConfig::default());
-    let window = Window::new(WindowCreateOptions::default(), css::native()).unwrap();
+    let mut app = App::new(DataModel { }, AppConfig::default()).unwrap();
+    let window = app.create_window(WindowCreateOptions::default(), css::native()).unwrap();
     app.run(window).unwrap();
 }
 ```
@@ -173,12 +173,14 @@ elements. Since we haven't restricted the div in width or height, it fills up th
 whole window. In the chapter about CSS we'll go over the supported CSS attributes 
 and how to layout and style your app. Note that azul isn't browser-based, so there
 might be differences to regular CSS, since many attributes aren't necessary in 
-desktop applications. For now, we'll use the native styles with  `Css::native()`, 
-which mimick the native styles of your OS, so they are different, depending on what 
-OS you are using.
+desktop applications. For now, we'll use the native styles returned by `css::native()`, 
+which mimick the native styles of your OS - so the resulting application looks different
+depending on what OS you are using.
 
-Each DOM object can be appended to using either the builder style `with_*` or 
-`.collect()`-ing other `Dom` nodes into a larger `Dom` (useful for lists, feeds, etc.)
+A DOM can be built to using either the builder style (`.with_class()`, `.with_id()`),
+using setters (`.add_class()`, `.set_focusable()`), using direct access to the fields
+(`Dom { node_type: NodeType::Div, classes: vec!["a"], .. Default::default() }`) or by
+using iterators, `my_list.iter().map(|x| Dom::label(x)).collect()` (useful for creating lists).
 
 ### Running the application
 
@@ -195,23 +197,24 @@ let mut app = App::new(MyDataModel { }, AppConfig::default());
 The `azul::App` stores, initializes and manages all image / fonts resources,
 windows, threads and the data model for you. You will never interact with the
 `App` directly, but it is still useful to know that it exists. In order to initialize
-the app, you have to create the "default" state of your application, i.e. what should
-be shown to the user when the app starts up.
+the app, you have to create the "default" state of your application, i.e. what 
+state the application should be in on the first frame.
 
 The `AppConfig` only stores things relevant to the azul framework, not your app - 
 such as if logging should be enabled, etc.
 
 ```rust
-let window = Window::new(WindowCreateOptions::default(), css::native()).unwrap();
+let window = app.create_window(WindowCreateOptions::default(), css::native()).unwrap();
 ```
+For multi-windowing reasons, the App also owns the renderer, so that the renderer
+is shared between windows. This is why you can't call `Window::new()`, but rather
+`app.create_window()`. In the WindowCreateOptions, you can set if the window
+should have a certain size, decorations, transparency, fullscreen mode, etc.
 
-In the WindowCreateOptions, you can set if the window should have decorations,
-transparency, fullscreen mode or a certain position, etc.
-
-Regarding the `Css::native()` - azul has built-in styles for all common 
+Regarding the `css::native()` - azul has built-in styles for all common 
 elements that are styled to look like platform-native widgets. You can 
-override the default styles if you don't like them, we'll get to that in 
-the chapter about CSS.
+override the default styles if you don't like them or append your own styles 
+to the native styles, we'll get to that in the chapter about CSS.
 
 ```rust
 app.run(window).unwrap();
@@ -230,7 +233,7 @@ how elements should be layouted is fairly complex, but you don't need to care ab
 since the framework can handle it for you.
 
 If you'd like to play around with the effects of auto-updating, try using 
-`Css::hot_reload("my_style.css")`, give your DOM node an id using the `.with_id("my_id")`
+`css::hot_reload("my_style.css")`, give your DOM node an id using the `.with_id("my_id")`
 and try setting `#my_id { background-color: red; }` in the CSS file and see what 
 happens if you change the color.
 
