@@ -1,3 +1,6 @@
+This page mainly concerns itself with offloading callbacks to background threads,
+for example in order to keep the UI responsive while waiting for a large file to load.
+
 ## Timers
 
 If you've ever had to develop a website with JavaScript, you might be familiar 
