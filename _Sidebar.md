@@ -7,10 +7,5 @@
 - [OpenGL drawing](https://github.com/maps4print/azul/wiki/OpenGL-drawing)
 - [SVG drawing](https://github.com/maps4print/azul/wiki/SVG-drawing)
 - [Timer, Threads and Tasks](https://github.com/maps4print/azul/wiki/Timer,-Threads-and-Tasks)
+- [XML to Rust compilation](https://github.com/maps4print/azul/wiki/XML-to-Rust-compilation)
 - [Unit testing](https://github.com/maps4print/azul/wiki/Unit-testing)
-<!--
-- Querying DOM information in callbacks
-Misc
-- How do I do X? - Code snippets
-- [Interfacing with the desktop environment](https://github.com/maps4print/azul/wiki/Interfacing-with-the-windowing-system)
--->
