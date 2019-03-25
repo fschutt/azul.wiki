@@ -1,6 +1,6 @@
 ## Installing a supported Rust compiler
 
-Azul (version 0.1.0) is supported on Rust 1.28 or newer. Please ensure that you have the right compiler
+Azul (version 0.1.0) is supported on Rust 1.31 or newer. Please ensure that you have the right compiler
 version, by running `rustc -vV` after installation to check the version number.
 
 ### Windows
