@@ -1,30 +1,5 @@
-Unit testing can be done in various ways, the easiest way is by splitting your `layout()`
-function into managable sub-functions:
-
-```rust
-struct DataModel;
-
-impl Layout for DataModel {
-     fn layout(&self, _: &LayoutInfo<Self>) -> Dom<Self> {
-         render_counter(5)
-     }
-}
-
-fn render_counter(count: usize) -> Dom<DataModel> {
-     Dom::div().with_class("test").with_child(
-          Dom::label(format!("{}", count))
-     )
-}
-
-#[test]
-fn test_counter_ui() {
-    let expected = Dom::mock_from_xml(r#"<div id="test"><p>5</p></div>"#);
-    assert_eq!(render_counter(5), expected);
-}
-```
-
-You can even test functions without implementing `Layout` - in fact, `T: Layout` is
-only required for calling `App::new()`:
+Unit testing can be done by using the `Dom::assert_eq` function, which
+tests your DOM against a certain XML string:
 
 ```rust
 struct DataModel;
@@ -38,13 +13,37 @@ fn render_counter(count: usize) -> Dom<DataModel> {
 #[test]
 fn test_counter_ui() {
     let expected = r#"
-        <div id="test">
+        <div class="test">
             <p>5</p>
         </div>
     "#;
 
-    assert_eq!(render_counter(5), Dom::mock_from_xml(expected));
+    let dom = render_counter(5);
+
+    dom.assert_eq(expected);
 }
+```
+
+You can technically also use `assert_eq!(expected, got);`, however, if the test fails,
+the `Dom::assert_eq` error message has a much nicer format:
+
+```xml
+thread 'widgets::test_counter_ui' panicked at '
+Expected DOM did not match:
+
+expected: ----------
+<div/>
+    <div class="test"/>
+        <p>4</p>
+    </div>
+</div>
+
+got: ----------
+<div/>
+    <div class="test"/>
+        <p>5</p>
+    </div>
+</div>
 ```
 
 ## Good Practices
