@@ -16,7 +16,7 @@ fn render_counter(count: usize) -> Dom<DataModel> {
      )
 }
 
-#[ŧest]
+#[test]
 fn test_counter_ui() {
     let expected = Dom::mock_from_xml(r#"<div id="test"><p>5</p></div>"#);
     assert_eq!(render_counter(5), expected);
@@ -35,7 +35,7 @@ fn render_counter(count: usize) -> Dom<DataModel> {
      )
 }
 
-#[ŧest]
+#[test]
 fn test_counter_ui() {
     let expected = r#"
         <div id="test">
