@@ -33,6 +33,13 @@ If you do not trust executing a remote script, download the script seperately, r
 then execute it. You can also find the installation instructions for Rust on the 
 [main website](https://www.rust-lang.org/en-US/install.html).
 
+## Notes for users of the Haskell IDE "Leksah" (MSVC)
+
+If you are using Leksah and you are experiencing crashes with `exit code: 0xc0000139, STATUS_ENTRYPOINT_NOT_FOUND` (meaning that the application expected a function that
+wasn't there due to a DLL version mismatch), please uninstall Leksah first. For some
+reason, `harfbuzz-sys` prefers Leksahs version of HarfBuzz over Azuls version, so be
+sure that your linker links to the right version of HarfBuzz.
+
 ## System dependencies
 
 You currently need to install [CMake](https://cmake.org/download/) before you can use azul.
