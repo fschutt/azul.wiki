@@ -33,9 +33,9 @@ impl Layout for CounterApplication {
     fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
-            .with_callback(On::MouseUp, Callback(update_counter));
+            .with_callback(On::MouseUp, update_counter);
 
-        Dom::new(NodeType::Div)
+        Dom::div()
             .with_child(label)
             .with_child(button)
     }
@@ -65,7 +65,7 @@ objects to each other. Abstractions such as the `Button` and
 ```rust
 Dom::new(NodeType::Div)
 .with_class("__azul-native-label")
-.with_child(Dom::new(NodeType::Label("Hello".into())))
+.with_child(Dom::label("Hello".into()))
 ```
 
 ... we can write:
@@ -97,12 +97,7 @@ fast enough that you'll likely never notice it.
 Composing these widgets into a `Dom` can be done in several ways:
 
 - `add_child(child_dom)` - appends the new DOM as a child to the current DOM
-- `add_sibling(sibling_dom)` - appends the new DOM as a sibling 
 - `x_list.iter().map(|x| Dom).collect()` - very good for lists / maps, appending each DOM node as a sibling to the previous one
-
-Noticably the iterative approach has better performance than just doing 
-an `.add_sibling()` for each element in the list, so if you have a 
-list (e.g. let's say a news feed with a list of items), try using that.
 
 For example:
 
@@ -114,15 +109,17 @@ Later on you can then layout this list horizontally or vertically or
 however you like in CSS. Or you could do:
 
 ```rust
-(0..5).map(|number| Dom {  
-    class: if number % 2 == 0 { format!("even") } else { format!("odd") }
-    node_type: NodeType::Div
-    .. Default::default() 
+(0..5).map(|number| {
+    Dom::div()
+    .with_class(if number % 2 == 0 { "even" } else { "odd" })
 }).collect()
 ```
 
 ... this would allow you to style the component from CSS based on even / 
-odd-ness, for example to get alternating colors.
+odd-ness, for example to get alternating colors (note: Azul supports `:even`, 
+`:odd` and `:nth-child()` pseudo-selectors, you don't need to do it for 
+even- / odd-ness, this was just an example of how flexible the immediate-mode 
+styling is).
 
 A thing to note is that the UI is thread-safe. While the `layout()`
 function is active, no other thread has access to the data model. It is good 
@@ -148,9 +145,9 @@ impl Layout for CounterApplication {
     fn layout(&self, _info: LayoutInfo<Self>) -> Dom<Self> {
         let label = Label::new(format!("{}", self.counter)).dom();
         let button = Button::with_label("Update counter").dom()
-            .with_callback(On::MouseUp, Callback(update_counter));
+            .with_callback(On::MouseUp, update_counter);
 
-        Dom::new(NodeType::Div)
+        Dom::div()
             .with_child(label)
             .with_child(button)
     }
@@ -201,11 +198,11 @@ because that would require the label to know about the text input field,
 thereby coupling them together.
 
 A callback function has to have a certain signature (the arguments it takes):
-It takes a mutable reference to the `AppState<T>` and a mutable reference to a
-`CallbackInfo<T>`.
+It takes a simple `CallbackInfo<T>` (which internally contains a mutable reference
+to the `AppState<T>`, so that you can access your data).
 
 ```rust
-fn my_callback(state: &mut AppState<T>, event: &mut CallbackInfo<T>) -> UpdateScreen { /**/ }
+fn my_callback(event: CallbackInfo<T>) -> UpdateScreen { /**/ }
 ```
 
 The first thing you've probably noticed is that we don't have a `&mut CounterApplication`,
@@ -252,36 +249,18 @@ it enhances readability of the code, so it's likely to be kept in the framework 
 But let's look at our callback for the counter application:
 
 ```rust
-fn update_counter(app_state: &mut AppState<CounterApplication>, _info: &mut CallbackInfo<CounterApplication>) -> UpdateScreen {
-    app_state.data.modify(|state| state.counter += 1);
+fn update_counter(event: CallbackInfo<CounterApplication>) -> UpdateScreen {
+    event.state.data.counter += 1;
     Redraw
 }
 ```
 
-The main weirdness about this is the `.modify` function, which takes in a closure.
-This is nothing but a syntax sugar for:
-
-```rust
-let lock = app_state.data.lock().unwrap();
-lock.counter += 1;
-// note: The lock (MutexGuard) is still in scope so the app data would still be locked here
-```
-
-Because I said earlier that the app data model is thread-safe and wrapped in an 
-`Arc<Mutex<>>` - as long as you don't modify the data model, you shouldn't lock 
-it, so that other threads can run. A good practice is to only lock the data model 
-for the shortest amount of time possible. The `.modify()` function makes this easy 
-because it unlocks the data model as soon as the callback is run. Another benefit
-is that this makes your codebase easy to grep for points where the data model is
-actually modified. However, you shouldn't use `.modify()` too often, since that
-can degrade performance by having too many `.lock()` and `.unlock()` cycles.
-
-A last thing to note is that we seemingly don't make use of the `CallbackInfo` - so
-how would you know that the function is only called on a `.click()` event? Well, you 
-can't know what event called the function - the callback itself has no knowledge 
-about what event called it, it just knows that it was called. This is a deliberate 
-design choice - you should not design your callbacks to react only to certain events. 
-This means that you can swap out the `On::Click` for an `On::Hover` in the layout 
+A last thing to note: How would you know that the function is only called on a 
+`On::MouseUp` event? Well, you can't know what event called the function - 
+the callback itself has no knowledge  about what event called it, it just knows 
+that it was called. This is a deliberate design choice - you should not design 
+your callbacks to react only to certain events, because this makes them harder to 
+test. This means that you can swap out the `On::Click` for an `On::Hover` in the layout 
 function to make your counter go up when you move the mouse over it for example.
 
 Before azul invokes any callbacks, it updates the current window state, such as 
@@ -291,7 +270,7 @@ a lot of people need to do is to track the current state of the window and / or
 compare it with the previous frame. Doing anything else resulted in the apps data 
 model get polluted with unnecessary `current_mouse_position` or similar information - 
 things that weren't necessary for the application data, but that I needed to have 
-access to in the callbacks. So I moved in into the framework, so that azul
+access to in the callbacks. So they were moved into the framework, so that Azul
 tracks these things for you.
 
 Callbacks are currently not sorted in any particular order. There is also no 
@@ -336,9 +315,9 @@ only changes a certain field and doesn't have access to other fields:
 #[test]
 fn test_it_should_increment_the_button() {
     let mut app_state = AppState::new(CounterApplication { counter: 0 });
-    my_button_click_handler(&mut app_state, &mut CallbackInfo::default());
+    my_button_click_handler(CallbackInfo::new(&mut app_state));
     let expected_model = CounterApplication { counter: 1 };
-    assert_eq!(app_state.data.lock().unwrap(), expected_model);
+    assert_eq!(app_state.data, expected_model);
 }
 ```
 
