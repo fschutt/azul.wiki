@@ -1,3 +1,5 @@
+![Azul SVG demo](https://i.imgur.com/JQvtmxA.png)
+
 For drawing custom graphics, azul has a high-performance 2D vector API. It also
 allows you to load and draw SVG files (with the exceptions of gradients: gradients
 in SVG files are not yet supported). But azul itself does not know about SVG shapes
