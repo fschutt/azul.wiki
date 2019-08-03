@@ -175,20 +175,20 @@ The solution (and the unsafe part) is to require the programmer to push a `&Text
 (which erases the original `TextInputState` type so that we can store multiple heterogenous types 
 (`&TextInputState`, `&CalendarState`, `&MyCoolComponent`) inside a homogeneous `Vec<StackCheckedPointer>`.
 
-![Azul Default Callback - Registering a new default callback](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_2.png)
+![Azul Default Callback - Registering a new default callback](https://i.imgur.com/jkCvKaW.png)
 
 The creator of the component has now to watch out for one thing - in the callback, he gets a 
 `StackCheckedPointer` back - which is the same type-erased pointer that he pushed into the DOM earlier.
 Now the `StackCheckedPointer` can be casted back to a `&TextInputState`, which "reconstructs" the type:
 
-![Azul Default Callback - Invoking default callbacks](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_3.png)
+![Azul Default Callback - Invoking default callbacks](https://i.imgur.com/ubGaSOG.png)
 
 However, if we want to access the `&TextInputState` mutably - isn't `&Thing as *const () as &mut Thing`
 undefined behaviour? And how do we know that the pointer didn't point to the heap, and was erased (so that
 we don't have a dangling pointer to deleted memory)? To answer these questions, we have to take a look at
 how Azul wraps the data model and what is know about it:
 
-![Azul Default Callback Memory Model Stack Heap](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_default_callbacks_1.png)
+![Azul Default Callback Memory Model Stack Heap](https://i.imgur.com/eseO86O.png)
 
 Azul knows that the data model lives inside the `App` struct. So as long as the `App` is active, the lifetime
 for the `T` is also valid. Second, Azul knows that any pointer to memory inside of the data model has to be
