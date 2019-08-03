@@ -28,7 +28,7 @@ in a loop (similar to a game engine):
 2. Redrawing the screen and testing if the user has interacted with the application
 3. Modifying the data model according to user input, then go to step 1
 
-![Azul Callback Model](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_event_model.png)
+![Azul Callback Model](https://i.imgur.com/cTTULrP.png)
 
 At no point does the DOM know how the application structure looks like internally
 or can modify the data behind your back. Azul views a user interface as a "view"
@@ -63,7 +63,7 @@ fn main() {
 
 If you run this code, you should get a window like this:
 
-![Opening a blank window](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_tutorial_empty_window.png)
+![Opening a blank window](https://i.imgur.com/eY3ra97.png)
 
 ## An in-depth look
 
