@@ -295,7 +295,7 @@ This should result in a window with a label and a button that look similar to th
 below (exact style can differ depending on the operating system). If you now click the button,
 the number should increase by 1 on each click.
 
-![Azul Counter Application](https://raw.githubusercontent.com/maps4print/azul/master/doc/azul_hello_world_button.png)
+![Azul Counter Application](https://i.imgur.com/KkqB2E5.png)
 
 <!--
 ## Unit testing our app
