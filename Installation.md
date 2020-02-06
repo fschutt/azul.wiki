@@ -40,6 +40,43 @@ wasn't there due to a DLL version mismatch), please uninstall Leksah first. For 
 reason, `harfbuzz-sys` prefers Leksahs version of HarfBuzz over Azuls version, so be
 sure that your linker links to the right version of HarfBuzz.
 
+## Notes for NixOS
+
+In order to install the dependencies for NixOS, copy this into a `shell.nix`
+in your directory of choice and run `nix-shell` to install the dependencies.
+
+```sh
+with import <nixpkgs> {};
+
+stdenv.mkDerivation {
+  name = "rust-env";
+  nativeBuildInputs = [
+    rustup
+
+    pkgconfig
+    python3
+  ];
+
+  buildInputs = [
+    freetype
+    expat
+    xorg.libxcb
+    fontconfig
+
+    # for dialogs
+    gnome3.zenity
+  ];
+
+  LD_LIBRARY_PATH = stdenv.lib.makeLibraryPath [
+    xorg.libX11
+    xorg.libXcursor
+    xorg.libXrandr
+    xorg.libXi
+    libglvnd
+  ];
+}
+```
+
 ## System dependencies
 
 You currently need to install [CMake](https://cmake.org/download/) before you can use azul.
