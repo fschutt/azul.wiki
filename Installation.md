@@ -45,7 +45,7 @@ sure that your linker links to the right version of HarfBuzz.
 In order to install the dependencies for NixOS, copy this into a `shell.nix`
 in your directory of choice and run `nix-shell` to install the dependencies.
 
-```sh
+```nix
 with import <nixpkgs> {};
 
 stdenv.mkDerivation {
