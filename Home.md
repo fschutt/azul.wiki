@@ -1,0 +1,1 @@
+The guide has moved to [https://azul.rs/guide](https://azul.rs/guide)
